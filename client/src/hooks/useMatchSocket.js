@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 
-function getWsBaseUrl() {
+function getWsEndpoint(matchId, since) {
   const configured = import.meta.env.VITE_WS_URL;
+  let base;
   if (configured) {
-    return configured.replace(/\/+$/, '');
+    const clean = configured.replace(/\/+$/, '');
+    base = clean.endsWith('/ws') ? clean : `${clean}/ws`;
+  } else {
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    base = `${protocol}//${window.location.host}/ws`;
   }
-  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-  return `${protocol}//${window.location.host}`;
+  return `${base}?matchId=${encodeURIComponent(matchId)}&since=${since}`;
 }
 
 export function loadOfflineSnapshot(matchId) {
@@ -60,7 +64,7 @@ export function useMatchSocket(
       if (disposed) return;
 
       const since = lastSeqRef.current || 0;
-      const url = `${getWsBaseUrl()}/ws?matchId=${encodeURIComponent(matchId)}&since=${since}`;
+      const url = getWsEndpoint(matchId, since);
       const connectStartedAt = performance.now();
 
       setConnectionState(attempt === 0 ? 'connecting' : 'reconnecting');
