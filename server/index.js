@@ -4,6 +4,9 @@ const express = require('express');
 const cors = require('cors');
 const { WebSocketServer } = require('ws');
 const authRoutes = require('./routes/auth');
+const matchRoutes = require('./routes/matches');
+const { attachWebSocketHub } = require('./ws/hub');
+const { startSimulator } = require('./services/simulator');
 
 const app = express();
 
@@ -19,6 +22,7 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/matches', matchRoutes);
 
 app.use((err, _req, res, _next) => {
   console.error('[server] Unhandled error:', err);
@@ -27,18 +31,15 @@ app.use((err, _req, res, _next) => {
 
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server, path: '/ws' });
-
-wss.on('connection', (ws) => {
-  ws.on('error', (err) => {
-    console.error('[ws] Socket error:', err);
-  });
-});
+attachWebSocketHub(wss);
 
 const PORT = Number(process.env.PORT) || 4000;
 
 if (require.main === module) {
   server.listen(PORT, () => {
     console.log(`[server] Krikbuzz Live API listening on port ${PORT}`);
+    const intervalMs = Number(process.env.SIMULATOR_INTERVAL_MS) || 3000;
+    startSimulator({ matchId: 'demo', intervalMs });
   });
 }
 
