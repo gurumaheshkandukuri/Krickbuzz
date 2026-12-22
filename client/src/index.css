@@ -30,28 +30,30 @@ body {
 }
 
 /* CREX-Inspired Light Neumorphic Elevation System */
-.neu-raised {
-  background-color: #EDF2F8;
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  box-shadow:
-    7px 7px 16px rgba(163, 177, 198, 0.55),
-    -7px -7px 16px rgba(255, 255, 255, 0.90);
-}
+@layer components {
+  .neu-raised {
+    background-color: #EDF2F8;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow:
+      7px 7px 16px rgba(163, 177, 198, 0.55),
+      -7px -7px 16px rgba(255, 255, 255, 0.90);
+  }
 
-.neu-soft {
-  background-color: #EDF2F8;
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  box-shadow:
-    4px 4px 10px rgba(163, 177, 198, 0.50),
-    -4px -4px 10px rgba(255, 255, 255, 0.88);
-}
+  .neu-soft {
+    background-color: #EDF2F8;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow:
+      4px 4px 10px rgba(163, 177, 198, 0.50),
+      -4px -4px 10px rgba(255, 255, 255, 0.88);
+  }
 
-.neu-inset {
-  background-color: #E8EDF5;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  box-shadow:
-    inset 4px 4px 9px rgba(163, 177, 198, 0.55),
-    inset -4px -4px 9px rgba(255, 255, 255, 0.85);
+  .neu-inset {
+    background-color: #E8EDF5;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow:
+      inset 4px 4px 9px rgba(163, 177, 198, 0.55),
+      inset -4px -4px 9px rgba(255, 255, 255, 0.85);
+  }
 }
 
 /* WCAG keyboard focus visibility */
