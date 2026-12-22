@@ -210,6 +210,27 @@ async function appendBall(matchId, ballInput) {
   }
 }
 
+async function updateBallCommentary(matchId, seq, commentary) {
+  if (!useDatabase()) {
+    const list = memoryBalls.get(matchId) || [];
+    const target = list.find((b) => b.seq === seq);
+    if (target) {
+      target.commentary = commentary;
+    }
+    return target || null;
+  }
+
+  const result = await pool.query(
+    `UPDATE balls
+     SET commentary = $3
+     WHERE match_id = $1 AND seq = $2
+     RETURNING match_id, seq, innings, over_num, ball_num, is_legal, batsman, bowler,
+               runs_off_bat, extras, extra_type, is_wicket, wicket_type, dismissed_player, commentary, created_at`,
+    [matchId, seq, commentary]
+  );
+  return result.rows[0] ? normalizeBall(result.rows[0]) : null;
+}
+
 function resetMemoryStore() {
   memoryMatches.set('demo', {
     id: 'demo',
@@ -227,11 +248,13 @@ function resetMemoryStore() {
 }
 
 module.exports = {
+  useDatabase,
   getMatches,
   getMatchById,
   getBallsSince,
   getAllBalls,
   appendBall,
+  updateBallCommentary,
   resetMatchBallsKeepSeq,
   resetMemoryStore,
   normalizeBall,

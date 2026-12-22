@@ -5,7 +5,7 @@ const { WebSocket } = require('ws');
 // Ensure in-memory fallback is used for deterministic tests even if DATABASE_URL is set
 delete process.env.DATABASE_URL;
 
-const { server } = require('../index');
+const { server, wss } = require('../index');
 const { signToken } = require('../middleware/auth');
 const { computeScoreboard } = require('../services/scoreboard');
 const { resetMemoryStore } = require('../services/matchStore');
@@ -41,6 +41,10 @@ test.before(async () => {
 });
 
 test.after(async () => {
+  for (const client of wss.clients) {
+    client.terminate();
+  }
+  wss.close();
   if (typeof server.closeAllConnections === 'function') {
     server.closeAllConnections();
   }
@@ -218,10 +222,12 @@ test('WS reconnect replay sends missed balls (seq > since) in strict ascending o
     const ws = new WebSocket(`${wsBaseUrl}/ws?matchId=demo&since=1`);
     ws.on('message', (raw) => {
       const msg = JSON.parse(raw.toString());
-      received.push(msg);
-      // Currently balls 1..4 exist, so since=1 should replay 2, 3, 4
-      if (received.length === 3) {
-        resolve(ws);
+      if (msg.type === 'ball') {
+        received.push(msg);
+        // Currently balls 1..4 exist, so since=1 should replay 2, 3, 4
+        if (received.length === 3) {
+          resolve(ws);
+        }
       }
     });
     ws.once('error', reject);

@@ -5,6 +5,9 @@ const cors = require('cors');
 const { WebSocketServer } = require('ws');
 const authRoutes = require('./routes/auth');
 const matchRoutes = require('./routes/matches');
+const predictionRoutes = require('./routes/predictions');
+const chatRoutes = require('./routes/chat');
+const askRoutes = require('./routes/ask');
 const { attachWebSocketHub } = require('./ws/hub');
 const { startSimulator } = require('./services/simulator');
 
@@ -23,6 +26,9 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/matches', matchRoutes);
+app.use('/api/matches', predictionRoutes);
+app.use('/api/matches', chatRoutes);
+app.use('/api/matches', askRoutes);
 
 app.use((err, _req, res, _next) => {
   console.error('[server] Unhandled error:', err);

@@ -1,6 +1,8 @@
 const matchStore = require('./matchStore');
 const { computeScoreboard } = require('./scoreboard');
 const { broadcastBall } = require('../ws/hub');
+const { generateBallCommentaryAsync } = require('./ai');
+const { scoreOverIfCompleted } = require('./predictionService');
 
 const BATSMEN_BY_INNINGS = {
   1: ['R. Sharma', 'S. Gill', 'V. Kohli', 'S. Yadav', 'H. Pandya', 'R. Jadeja'],
@@ -85,11 +87,21 @@ async function simulateBall(matchId = 'demo', override = {}) {
   const innings = board.currentInnings;
   const outcome = pickRandomOutcome();
 
-  const extraType = override.extraType !== undefined ? override.extraType : outcome.extraType;
+  const extraType =
+    override.extraType !== undefined
+      ? override.extraType
+      : override.runs !== undefined
+        ? null
+        : outcome.extraType;
   const isLegal = extraType !== 'wide' && extraType !== 'noball';
   const runs = override.runs !== undefined ? Number(override.runs) : outcome.runs;
   const extras = extraType === 'wide' || extraType === 'noball' ? 1 : 0;
-  const isWicket = override.isWicket !== undefined ? Boolean(override.isWicket) : outcome.isWicket;
+  const isWicket =
+    override.isWicket !== undefined
+      ? Boolean(override.isWicket)
+      : override.runs !== undefined
+        ? false
+        : outcome.isWicket;
 
   const nextLegalIndex = isLegal ? board.legalBalls : Math.max(0, board.legalBalls - 1);
   const over = Math.floor(nextLegalIndex / 6) + 1;
@@ -105,15 +117,6 @@ async function simulateBall(matchId = 'demo', override = {}) {
     : null;
   const dismissedPlayer = isWicket ? batsman : null;
 
-  const commentary = buildFallbackCommentary({
-    batsman,
-    bowler,
-    runs,
-    extraType,
-    isWicket,
-    wicketType,
-  });
-
   const persistedBall = await matchStore.appendBall(matchId, {
     innings,
     over,
@@ -127,14 +130,20 @@ async function simulateBall(matchId = 'demo', override = {}) {
     isWicket,
     wicketType,
     dismissedPlayer,
-    commentary,
+    commentary: null,
   });
 
   const updatedBalls = [...balls, persistedBall];
   const updatedScoreboard = computeScoreboard(updatedBalls, match);
 
-  // Fan out immediately without waiting for any external AI call
+  // Fan out immediately without waiting for AI commentary
   broadcastBall(matchId, persistedBall, updatedScoreboard);
+
+  // Fire-and-forget async AI commentary
+  generateBallCommentaryAsync(matchId, persistedBall);
+
+  // Auto-score predictions when the over completes
+  await scoreOverIfCompleted(matchId, persistedBall);
 
   return { ball: persistedBall, scoreboard: updatedScoreboard };
 }

@@ -76,10 +76,12 @@ function attachWebSocketHub(wss) {
         }
       }
 
-      // Flush any live balls buffered during async replay
+      // Flush any live events buffered during async replay
       for (const bufferedPayload of clientState.buffer) {
         if (ws.readyState !== WebSocket.OPEN) return;
-        if (bufferedPayload.seq > clientState.lastSentSeq) {
+        if (bufferedPayload.type !== 'ball') {
+          ws.send(JSON.stringify(bufferedPayload));
+        } else if (bufferedPayload.seq > clientState.lastSentSeq) {
           ws.send(JSON.stringify(bufferedPayload));
           clientState.lastSentSeq = bufferedPayload.seq;
         }
@@ -120,6 +122,21 @@ function broadcastBall(matchId, ball, scoreboard) {
   }
 }
 
+function broadcastMatchEvent(matchId, payload) {
+  const room = clientsByMatch.get(matchId);
+  if (!room || room.size === 0) return;
+
+  const serialized = JSON.stringify(payload);
+  for (const client of room) {
+    if (client.ws.readyState !== WebSocket.OPEN) continue;
+    if (client.replaying) {
+      client.buffer.push(payload);
+      continue;
+    }
+    client.ws.send(serialized);
+  }
+}
+
 function getClientCount(matchId) {
   return clientsByMatch.get(matchId)?.size || 0;
 }
@@ -127,5 +144,6 @@ function getClientCount(matchId) {
 module.exports = {
   attachWebSocketHub,
   broadcastBall,
+  broadcastMatchEvent,
   getClientCount,
 };
