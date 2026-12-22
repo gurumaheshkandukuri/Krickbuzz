@@ -1,20 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #0A0D12;
-  --bg-surface: #12161E;
-  --bg-raised: #1A1F29;
-  --border-hairline: #262C38;
-  --accent-live: #00E676;
-  --accent-wicket: #FF3B30;
-  --accent-four: #2979FF;
-  --accent-six: #FFB300;
+  --bg-canvas: #111927;
+  --bg-surface: #162032;
+  --text-primary: #F1F5F9;
+  --text-secondary: #8FA0B8;
+  --accent-live: #00D67D;
+  --accent-brand: #1DA1F2;
+  --accent-wicket: #FF4D4F;
+  --accent-four: #00C2FF;
+  --accent-six: #FFB020;
 }
 
 html,
 body {
-  background-color: #0A0D12;
-  color: #F3F4F6;
+  background-color: #111927;
+  color: #F1F5F9;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
@@ -27,17 +28,34 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle broadcast stadium atmosphere behind the hero scoreboard */
-.hero-spotlight {
-  background-color: #12161E;
-  background-image:
-    radial-gradient(ellipse 45% 90% at 15% 20%, rgba(0, 102, 204, 0.16), transparent 70%),
-    radial-gradient(ellipse 45% 90% at 85% 20%, rgba(245, 158, 11, 0.12), transparent 70%);
+/* CREX-Inspired Neumorphic Elevation System */
+.neu-raised {
+  background-color: #162032;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  box-shadow:
+    7px 7px 16px rgba(6, 10, 18, 0.72),
+    -5px -5px 14px rgba(38, 56, 86, 0.35);
+}
+
+.neu-soft {
+  background-color: #162032;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  box-shadow:
+    4px 4px 9px rgba(6, 10, 18, 0.65),
+    -3px -3px 8px rgba(38, 56, 86, 0.30);
+}
+
+.neu-inset {
+  background-color: #111927;
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  box-shadow:
+    inset 4px 4px 9px rgba(6, 10, 18, 0.75),
+    inset -3px -3px 8px rgba(38, 56, 86, 0.28);
 }
 
 /* WCAG keyboard focus visibility */
 :focus-visible {
-  outline: 2px solid #00E676;
+  outline: 2px solid #1DA1F2;
   outline-offset: 2px;
 }
 

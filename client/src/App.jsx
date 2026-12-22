@@ -325,7 +325,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0A0D12] text-[#F3F4F6] flex flex-col">
+    <div className="min-h-screen bg-[#111927] text-[#F1F5F9] flex flex-col">
       <BroadcastScoreboard
         match={match}
         scoreboard={scoreboard}
@@ -346,12 +346,9 @@ export default function App() {
 
       <MiniScorecard balls={balls} currentInnings={scoreboard.currentInnings} />
 
-      {/* Mobile-only Tab Navigation */}
-      <nav
-        aria-label="Match sections"
-        className="lg:hidden bg-[#0A0D12] border-b border-[#262C38] sticky top-[148px] z-20"
-      >
-        <div role="tablist" className="px-4 grid grid-cols-4 gap-1 py-1.5">
+      {/* Mobile-only Inset Trough Tab Navigation */}
+      <nav aria-label="Match sections" className="lg:hidden px-4 pt-2 pb-1">
+        <div role="tablist" className="grid grid-cols-4 gap-1.5 p-1.5 neu-inset rounded-[16px]">
           {mobileTabs.map((tab) => {
             const Icon = tab.icon;
             const active = mobileTab === tab.id;
@@ -362,10 +359,10 @@ export default function App() {
                 type="button"
                 aria-selected={active}
                 onClick={() => setMobileTab(tab.id)}
-                className={`py-2 px-2 rounded-md text-xs font-medium inline-flex items-center justify-center gap-1.5 border transition-colors ${
+                className={`py-2 px-2 rounded-[12px] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all ${
                   active
-                    ? 'bg-[#1A1F29] border-[#00E676] text-[#00E676]'
-                    : 'bg-transparent border-transparent text-[#9CA3AF] hover:text-[#F3F4F6]'
+                    ? 'neu-soft text-[#1DA1F2]'
+                    : 'text-[#8FA0B8] hover:text-[#F1F5F9]'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -398,12 +395,12 @@ export default function App() {
           {/* Left Column (~65%): Live Ball-by-Ball Commentary */}
           <section className="lg:col-span-7 xl:col-span-8 space-y-3" aria-label="Live ball feed">
             <div className="flex items-center justify-between px-1">
-              <h1 className="text-xs font-bold uppercase tracking-wider text-[#9CA3AF] inline-flex items-center gap-1.5">
-                <Activity className="w-3.5 h-3.5 text-[#00E676]" />
+              <h1 className="text-xs font-bold uppercase tracking-wider text-[#8FA0B8] inline-flex items-center gap-1.5">
+                <Activity className="w-3.5 h-3.5 text-[#00D67D]" />
                 Ball-by-Ball Commentary
               </h1>
-              <span className="text-[11px] font-mono-tabular text-[#6B7280]">
-                {balls.length} deliveries recorded
+              <span className="px-2.5 py-0.5 rounded-full neu-inset text-[11px] font-mono-tabular text-[#8FA0B8]">
+                {balls.length} deliveries
               </span>
             </div>
             <LiveFeedTab
@@ -417,13 +414,13 @@ export default function App() {
 
           {/* Right Column (~35%): Docked Interactive Panel */}
           <aside
-            className="lg:col-span-5 xl:col-span-4 sticky top-[148px] space-y-3"
+            className="lg:col-span-5 xl:col-span-4 sticky top-[168px] space-y-3.5"
             aria-label="Interactive match panel"
           >
             <div
               role="tablist"
               aria-label="Interactive features"
-              className="grid grid-cols-3 gap-1.5 p-1 bg-[#12161E] border border-[#262C38] rounded-lg"
+              className="grid grid-cols-3 gap-1.5 p-1.5 neu-inset rounded-[18px]"
             >
               {desktopTabs.map((tab) => {
                 const Icon = tab.icon;
@@ -435,10 +432,10 @@ export default function App() {
                     type="button"
                     aria-selected={active}
                     onClick={() => setDesktopTab(tab.id)}
-                    className={`py-2 px-2 rounded-md text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${
+                    className={`py-2 px-2 rounded-[14px] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all ${
                       active
-                        ? 'bg-[#1A1F29] text-[#00E676] border border-[#00E676]/50'
-                        : 'bg-transparent border border-transparent text-[#9CA3AF] hover:bg-[#1A1F29]/60 hover:text-[#F3F4F6]'
+                        ? 'neu-soft text-[#1DA1F2]'
+                        : 'text-[#8FA0B8] hover:text-[#F1F5F9]'
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5" />
