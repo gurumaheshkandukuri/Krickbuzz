@@ -13,6 +13,7 @@ import {
   useMatchSocket,
 } from './hooks/useMatchSocket';
 import { BroadcastScoreboard } from './components/BroadcastScoreboard';
+import { MiniScorecard } from './components/MiniScorecard';
 import { AuthModal } from './components/AuthModal';
 import { LiveFeedTab } from './components/LiveFeedTab';
 import { PredictTab } from './components/PredictTab';
@@ -324,7 +325,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0B0D10] text-[#F3F4F6] flex flex-col">
+    <div className="min-h-screen bg-[#0A0D12] text-[#F3F4F6] flex flex-col">
       <BroadcastScoreboard
         match={match}
         scoreboard={scoreboard}
@@ -343,10 +344,12 @@ export default function App() {
         isOffline={isOffline}
       />
 
+      <MiniScorecard balls={balls} currentInnings={scoreboard.currentInnings} />
+
       {/* Mobile-only Tab Navigation */}
       <nav
         aria-label="Match sections"
-        className="lg:hidden bg-[#0B0D10] border-b border-[#262A33] sticky top-[148px] z-20"
+        className="lg:hidden bg-[#0A0D12] border-b border-[#262C38] sticky top-[148px] z-20"
       >
         <div role="tablist" className="px-4 grid grid-cols-4 gap-1 py-1.5">
           {mobileTabs.map((tab) => {
@@ -361,7 +364,7 @@ export default function App() {
                 onClick={() => setMobileTab(tab.id)}
                 className={`py-2 px-2 rounded-md text-xs font-medium inline-flex items-center justify-center gap-1.5 border transition-colors ${
                   active
-                    ? 'bg-[#14171C] border-[#00E676] text-[#00E676]'
+                    ? 'bg-[#1A1F29] border-[#00E676] text-[#00E676]'
                     : 'bg-transparent border-transparent text-[#9CA3AF] hover:text-[#F3F4F6]'
                 }`}
               >
@@ -414,13 +417,13 @@ export default function App() {
 
           {/* Right Column (~35%): Docked Interactive Panel */}
           <aside
-            className="lg:col-span-5 xl:col-span-4 sticky top-[132px] space-y-3"
+            className="lg:col-span-5 xl:col-span-4 sticky top-[148px] space-y-3"
             aria-label="Interactive match panel"
           >
             <div
               role="tablist"
               aria-label="Interactive features"
-              className="grid grid-cols-3 gap-1.5 p-1 bg-[#14171C] border border-[#262A33] rounded-lg"
+              className="grid grid-cols-3 gap-1.5 p-1 bg-[#12161E] border border-[#262C38] rounded-lg"
             >
               {desktopTabs.map((tab) => {
                 const Icon = tab.icon;
@@ -432,10 +435,10 @@ export default function App() {
                     type="button"
                     aria-selected={active}
                     onClick={() => setDesktopTab(tab.id)}
-                    className={`py-2 px-2 rounded-md text-xs font-medium inline-flex items-center justify-center gap-1.5 border transition-colors ${
+                    className={`py-2 px-2 rounded-md text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${
                       active
-                        ? 'bg-[#0B0D10] border-[#00E676] text-[#00E676]'
-                        : 'bg-transparent border-transparent text-[#9CA3AF] hover:bg-[#1B1F27] hover:text-[#F3F4F6]'
+                        ? 'bg-[#1A1F29] text-[#00E676] border border-[#00E676]/50'
+                        : 'bg-transparent border border-transparent text-[#9CA3AF] hover:bg-[#1A1F29]/60 hover:text-[#F3F4F6]'
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5" />

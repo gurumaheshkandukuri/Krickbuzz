@@ -73,26 +73,26 @@ export function AskAiTab({ matchId }) {
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3.5">
       <section
         aria-labelledby="ask-ai-heading"
-        className="p-3.5 rounded-lg bg-[#14171C] border border-[#262A33]"
+        className="p-4 rounded-lg bg-[#12161E] border border-[#262C38]"
       >
         <div className="flex items-center justify-between gap-2">
           <h2
             id="ask-ai-heading"
-            className="text-sm font-semibold text-[#F3F4F6] inline-flex items-center gap-1.5"
+            className="text-sm font-bold text-[#F3F4F6] inline-flex items-center gap-1.5"
           >
             <Sparkles className="w-4 h-4 text-[#00E676]" />
-            Ask the Match
+            Ask the Match AI
           </h2>
-          <span className="text-[10px] font-mono-tabular text-[#9CA3AF]">
-            STRICTLY DATA-GROUNDED
+          <span className="px-2 py-0.5 rounded bg-[#00E676]/10 border border-[#00E676]/30 text-[10px] font-mono-tabular font-semibold text-[#00E676]">
+            DATA-GROUNDED
           </span>
         </div>
 
-        <p className="mt-1 text-xs text-[#9CA3AF]">
-          Answers strictly from recorded ball-by-ball stats. Refuses unanswerable questions.
+        <p className="mt-1.5 text-xs text-[#9CA3AF]">
+          Answers strictly from stored match stats. Never hallucinates numbers; refuses unanswerable questions.
         </p>
 
         <form onSubmit={handleFormSubmit} className="mt-3 flex items-center gap-2">
@@ -106,17 +106,17 @@ export function AskAiTab({ matchId }) {
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="e.g. Who is the top scorer?"
-            className="flex-1 px-3 py-2 rounded-md bg-[#0B0D10] border border-[#262A33] text-xs text-[#F3F4F6] placeholder-[#6B7280]"
+            className="flex-1 px-3 py-2 rounded-md bg-[#0A0D12] border border-[#262C38] text-xs text-[#F3F4F6] placeholder-[#6B7280]"
           />
           <button
             type="button"
             onClick={handleVoiceAsk}
             aria-label={listening ? 'Listening for voice question' : 'Ask using voice'}
             title="Voice Ask the Match"
-            className={`p-2 rounded-md border text-xs ${
+            className={`p-2 rounded-md border transition-colors ${
               listening
-                ? 'bg-[#FF3B30] border-[#FF3B30] text-[#0B0D10]'
-                : 'bg-[#0B0D10] border-[#262A33] text-[#F3F4F6] hover:border-[#00E676]'
+                ? 'bg-[#FF3B30] border-[#FF3B30] text-[#0A0D12] animate-pulse'
+                : 'bg-[#1A1F29] border-[#00E676]/50 text-[#00E676] hover:bg-[#00E676]/15'
             }`}
           >
             {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
@@ -125,7 +125,7 @@ export function AskAiTab({ matchId }) {
             type="submit"
             disabled={loading}
             aria-label="Ask match AI"
-            className="px-3 py-2 rounded-md bg-[#00E676] text-[#0B0D10] text-xs font-bold inline-flex items-center gap-1 disabled:opacity-50"
+            className="px-3.5 py-2 rounded-md bg-[#00E676] text-[#0A0D12] text-xs font-bold inline-flex items-center gap-1 hover:bg-[#00C864] transition-colors disabled:opacity-50"
           >
             <Send className="w-3.5 h-3.5" />
             Ask
@@ -138,7 +138,7 @@ export function AskAiTab({ matchId }) {
           </p>
         )}
 
-        {/* Quick Chips */}
+        {/* Quick-Prompt Chips */}
         <div className="mt-3 flex flex-wrap gap-1.5">
           {SUGGESTED_QUESTIONS.map((q) => (
             <button
@@ -148,7 +148,7 @@ export function AskAiTab({ matchId }) {
                 setQuestion(q);
                 submitQuestion(q);
               }}
-              className="px-2.5 py-1 rounded bg-[#0B0D10] border border-[#262A33] text-[11px] text-[#D1D5DB] hover:border-[#00E676] hover:text-[#F3F4F6]"
+              className="px-2.5 py-1 rounded-full bg-[#1A1F29] border border-[#262C38] text-[11px] text-[#D1D5DB] hover:border-[#00E676] hover:text-[#F3F4F6] transition-colors"
             >
               {q}
             </button>
@@ -156,20 +156,21 @@ export function AskAiTab({ matchId }) {
         </div>
       </section>
 
-      {/* Answer Display */}
+      {/* Thinking Indicator */}
       {loading && (
         <div
-          className="p-4 rounded-lg bg-[#14171C] border border-[#262A33] text-xs text-[#9CA3AF]"
+          className="p-4 rounded-lg bg-[#12161E] border border-[#262C38] flex items-center gap-2.5 text-xs text-[#00E676]"
           aria-busy="true"
         >
-          Checking stored match stats...
+          <span className="w-2 h-2 rounded-full bg-[#00E676] animate-live-dot" />
+          Querying live match stats...
         </div>
       )}
 
       {error && (
         <div
           role="alert"
-          className="p-3.5 rounded-lg bg-[#14171C] border border-[#FF3B30] text-xs text-[#FF3B30]"
+          className="p-3.5 rounded-lg bg-[#12161E] border border-[#FF3B30]/70 text-xs text-[#FF3B30]"
         >
           {error}
         </div>
@@ -178,9 +179,9 @@ export function AskAiTab({ matchId }) {
       {!loading && !error && answer && (
         <section
           aria-live="polite"
-          className="p-3.5 rounded-lg bg-[#14171C] border border-[#262A33] space-y-1.5"
+          className="p-4 rounded-lg bg-[#12161E] border border-[#262C38] space-y-2"
         >
-          <div className="text-[11px] font-mono-tabular text-[#9CA3AF]">
+          <div className="text-[11px] font-mono-tabular text-[#9CA3AF] pb-1.5 border-b border-[#262C38]">
             Q: {askedQuestion}
           </div>
           <p className="text-sm leading-relaxed text-[#F3F4F6]">{answer}</p>
