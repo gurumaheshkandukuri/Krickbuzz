@@ -5,36 +5,36 @@ function getOutcomeBadge(ball) {
   if (ball.isWicket) {
     return {
       label: 'W',
-      badgeCls: 'bg-[#FF4D4F] text-[#111927] neu-soft',
+      badgeCls: 'bg-[#E11D48] text-white neu-soft',
     };
   }
   if (ball.runs === 6) {
     return {
       label: '6',
-      badgeCls: 'bg-[#FFB020] text-[#111927] neu-soft',
+      badgeCls: 'bg-[#D97706] text-white neu-soft',
     };
   }
   if (ball.runs === 4) {
     return {
       label: '4',
-      badgeCls: 'bg-[#00C2FF] text-[#111927] neu-soft',
+      badgeCls: 'bg-[#0284C7] text-white neu-soft',
     };
   }
   if (ball.extraType === 'wide') {
     return {
       label: 'Wd',
-      badgeCls: 'neu-soft text-[#FFB020]',
+      badgeCls: 'neu-soft text-[#D97706]',
     };
   }
   if (ball.extraType === 'noball') {
     return {
       label: 'Nb',
-      badgeCls: 'neu-soft text-[#FFB020]',
+      badgeCls: 'neu-soft text-[#D97706]',
     };
   }
   return {
     label: String(ball.totalRuns ?? ball.runs ?? 0),
-    badgeCls: 'neu-soft text-[#F1F5F9]',
+    badgeCls: 'neu-soft text-[#14213D]',
   };
 }
 
@@ -52,11 +52,11 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
   if (error) {
     return (
       <div role="alert" className="p-6 rounded-[20px] neu-raised text-center space-y-3">
-        <p className="text-xs font-medium text-[#FF4D4F]">{error}</p>
+        <p className="text-xs font-semibold text-[#E11D48]">{error}</p>
         <button
           type="button"
           onClick={onRetry}
-          className="px-4 py-2 rounded-[14px] neu-soft text-xs font-semibold text-[#1DA1F2] hover:text-[#F1F5F9]"
+          className="px-4 py-2 rounded-[14px] neu-soft text-xs font-bold text-[#0284C7] hover:text-[#14213D]"
         >
           Retry Connection
         </button>
@@ -67,8 +67,8 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
   if (balls.length === 0) {
     return (
       <div className="p-8 rounded-[20px] neu-raised text-center">
-        <p className="text-sm font-semibold text-[#F1F5F9]">Match feed is standing by</p>
-        <p className="mt-1 text-xs text-[#8FA0B8]">
+        <p className="text-sm font-bold text-[#14213D]">Match feed is standing by</p>
+        <p className="mt-1 text-xs text-[#5A6B82]">
           Waiting for the next delivery from the live simulator...
         </p>
       </div>
@@ -86,11 +86,11 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
           className="rounded-[20px] neu-raised p-4 space-y-2.5"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#FFB020] inline-flex items-center gap-1.5">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#D97706] inline-flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5" />
               Innings {inningsSummary.innings} AI Summary
             </span>
-            <span className="px-2.5 py-0.5 rounded-full neu-inset text-[10px] font-mono-tabular font-semibold text-[#FFB020]">
+            <span className="px-2.5 py-0.5 rounded-full neu-inset text-[10px] font-mono-tabular font-bold text-[#D97706]">
               3 HIGHLIGHTS
             </span>
           </div>
@@ -98,9 +98,9 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
             {inningsSummary.highlights.map((h, i) => (
               <li
                 key={i}
-                className="px-3 py-2 rounded-[14px] neu-inset flex items-start gap-2.5 text-xs text-[#F1F5F9]"
+                className="px-3 py-2 rounded-[14px] neu-inset flex items-start gap-2.5 text-xs text-[#14213D]"
               >
-                <span className="font-mono-tabular font-bold text-[#FFB020] shrink-0">
+                <span className="font-mono-tabular font-bold text-[#D97706] shrink-0">
                   0{i + 1}
                 </span>
                 <span>{h}</span>
@@ -125,24 +125,24 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
                 >
                   {style.label}
                 </span>
-                <span className="text-[11px] font-bold font-mono-tabular text-[#1DA1F2]">
+                <span className="text-[11px] font-bold font-mono-tabular text-[#0284C7]">
                   {ball.over}.{ball.ballInOver}
                 </span>
               </div>
 
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs sm:text-sm font-semibold text-[#F1F5F9] truncate">
+                  <span className="text-xs sm:text-sm font-bold text-[#14213D] truncate">
                     {ball.bowler} to {ball.batsman}
                   </span>
-                  <span className="px-2 py-0.5 rounded-full neu-inset text-[10px] font-mono-tabular text-[#8FA0B8] shrink-0">
+                  <span className="px-2 py-0.5 rounded-full neu-inset text-[10px] font-mono-tabular font-medium text-[#5A6B82] shrink-0">
                     #{ball.seq}
                   </span>
                 </div>
 
-                <p className="mt-1.5 text-xs sm:text-[13px] leading-relaxed text-[#CBD5E1]">
+                <p className="mt-1.5 text-xs sm:text-[13px] leading-relaxed text-[#5A6B82]">
                   {ball.commentary || (
-                    <span className="text-[#8FA0B8] italic">Generating AI commentary...</span>
+                    <span className="text-[#7C8EA6] italic">Generating AI commentary...</span>
                   )}
                 </p>
               </div>

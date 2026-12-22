@@ -41,21 +41,21 @@ export function AuthModal({ isOpen, onClose, onAuthSuccess }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#0A0F1A]/85 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-[#14213D]/35 backdrop-blur-[2px] flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
     >
       <div className="w-full max-w-sm neu-raised rounded-[22px] p-5">
         <div className="flex items-center justify-between pb-3">
-          <h2 id="auth-modal-title" className="text-sm font-bold text-[#F1F5F9]">
+          <h2 id="auth-modal-title" className="text-sm font-bold text-[#14213D]">
             {mode === 'login' ? 'Sign In to Krikbuzz' : 'Create Fan Account'}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close authentication modal"
-            className="p-1.5 rounded-full neu-soft text-[#8FA0B8] hover:text-[#F1F5F9]"
+            className="p-1.5 rounded-full neu-soft text-[#5A6B82] hover:text-[#14213D]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -68,10 +68,10 @@ export function AuthModal({ isOpen, onClose, onAuthSuccess }) {
               setMode('login');
               setError('');
             }}
-            className={`py-2 text-xs font-semibold rounded-[10px] transition-all ${
+            className={`py-2 text-xs font-bold rounded-[10px] transition-all ${
               mode === 'login'
-                ? 'neu-soft text-[#1DA1F2]'
-                : 'text-[#8FA0B8] hover:text-[#F1F5F9]'
+                ? 'neu-soft text-[#0284C7]'
+                : 'text-[#5A6B82] hover:text-[#14213D]'
             }`}
           >
             Log In
@@ -82,10 +82,10 @@ export function AuthModal({ isOpen, onClose, onAuthSuccess }) {
               setMode('signup');
               setError('');
             }}
-            className={`py-2 text-xs font-semibold rounded-[10px] transition-all ${
+            className={`py-2 text-xs font-bold rounded-[10px] transition-all ${
               mode === 'signup'
-                ? 'neu-soft text-[#1DA1F2]'
-                : 'text-[#8FA0B8] hover:text-[#F1F5F9]'
+                ? 'neu-soft text-[#0284C7]'
+                : 'text-[#5A6B82] hover:text-[#14213D]'
             }`}
           >
             Sign Up
@@ -95,7 +95,7 @@ export function AuthModal({ isOpen, onClose, onAuthSuccess }) {
         <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
           {mode === 'signup' && (
             <div>
-              <label htmlFor="auth-name" className="block text-xs font-medium text-[#8FA0B8] mb-1.5">
+              <label htmlFor="auth-name" className="block text-xs font-semibold text-[#5A6B82] mb-1.5">
                 Display Name
               </label>
               <input
@@ -105,13 +105,13 @@ export function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Virat Fan"
-                className="w-full px-3.5 py-2.5 rounded-[14px] neu-inset text-sm text-[#F1F5F9] placeholder-[#64748B]"
+                className="w-full px-3.5 py-2.5 rounded-[14px] neu-inset text-sm text-[#14213D] placeholder-[#7C8EA6]"
               />
             </div>
           )}
 
           <div>
-            <label htmlFor="auth-email" className="block text-xs font-medium text-[#8FA0B8] mb-1.5">
+            <label htmlFor="auth-email" className="block text-xs font-semibold text-[#5A6B82] mb-1.5">
               Email
             </label>
             <input
@@ -121,12 +121,12 @@ export function AuthModal({ isOpen, onClose, onAuthSuccess }) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="fan@krikbuzz.live"
-              className="w-full px-3.5 py-2.5 rounded-[14px] neu-inset text-sm text-[#F1F5F9] placeholder-[#64748B]"
+              className="w-full px-3.5 py-2.5 rounded-[14px] neu-inset text-sm text-[#14213D] placeholder-[#7C8EA6]"
             />
           </div>
 
           <div>
-            <label htmlFor="auth-password" className="block text-xs font-medium text-[#8FA0B8] mb-1.5">
+            <label htmlFor="auth-password" className="block text-xs font-semibold text-[#5A6B82] mb-1.5">
               Password
             </label>
             <input
@@ -137,14 +137,14 @@ export function AuthModal({ isOpen, onClose, onAuthSuccess }) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Min 6 characters"
-              className="w-full px-3.5 py-2.5 rounded-[14px] neu-inset text-sm text-[#F1F5F9] placeholder-[#64748B]"
+              className="w-full px-3.5 py-2.5 rounded-[14px] neu-inset text-sm text-[#14213D] placeholder-[#7C8EA6]"
             />
           </div>
 
           {error && (
             <div
               role="alert"
-              className="px-3.5 py-2 rounded-[12px] neu-inset text-xs text-[#FF4D4F] font-medium"
+              className="px-3.5 py-2 rounded-[12px] neu-inset text-xs text-[#E11D48] font-semibold"
             >
               {error}
             </div>
@@ -153,7 +153,7 @@ export function AuthModal({ isOpen, onClose, onAuthSuccess }) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 rounded-[14px] neu-soft bg-[#1DA1F2] text-[#111927] text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-opacity disabled:opacity-50"
+            className="w-full py-2.5 rounded-[14px] neu-soft bg-[#0284C7] text-white text-xs font-bold uppercase tracking-wider hover:opacity-95 transition-opacity disabled:opacity-50"
           >
             {loading ? 'Please wait...' : mode === 'login' ? 'Log In' : 'Create Fan Account'}
           </button>

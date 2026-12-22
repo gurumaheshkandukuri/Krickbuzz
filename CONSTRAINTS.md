@@ -7,21 +7,21 @@
 - **LLM Provider:** Groq API (`GROQ_API_KEY`, free tier) with a deterministic fallback when no API key is configured so tests and local runs never break.
 - **Realtime Scale-Out (G1):** Redis pub/sub (Upstash free tier / local Redis) when scaling across multiple WebSocket instances.
 
-## 2. Design Tokens — CREX-Inspired Dark Neumorphism (Soft UI)
-- **Canvas Background:** `#111927` (CREX deep navy-slate)
-- **Neumorphic Surface:** `#162032`
-- **Raised Shadow (cards, scoreboard, buttons):** `7px 7px 16px rgba(6, 10, 18, 0.72), -5px -5px 14px rgba(38, 56, 86, 0.35)`
-- **Soft Raised Shadow (pills, ball badges, chips):** `4px 4px 9px rgba(6, 10, 18, 0.65), -3px -3px 8px rgba(38, 56, 86, 0.30)`
-- **Inset / Pressed Shadow (inputs, active tabs, "This Over" track):** `inset 4px 4px 9px rgba(6, 10, 18, 0.75), inset -3px -3px 8px rgba(38, 56, 86, 0.28)`
-- **Hairline Border:** `1px solid rgba(255, 255, 255, 0.04)` (no harsh wireframe borders)
+## 2. Design Tokens — CREX-Inspired Light Neumorphism (Soft UI)
+- **Canvas Background:** `#E8EDF5` (soft cool ice-gray)
+- **Neumorphic Surface:** `#EDF2F8`
+- **Raised Shadow (cards, scoreboard, buttons):** `7px 7px 16px rgba(163, 177, 198, 0.55), -7px -7px 16px rgba(255, 255, 255, 0.90)`
+- **Soft Raised Shadow (pills, ball badges, chips):** `4px 4px 10px rgba(163, 177, 198, 0.50), -4px -4px 10px rgba(255, 255, 255, 0.88)`
+- **Inset / Pressed Shadow (inputs, active tabs, "This Over" track):** `inset 4px 4px 9px rgba(163, 177, 198, 0.55), inset -4px -4px 9px rgba(255, 255, 255, 0.85)`
+- **Hairline Border:** `1px solid rgba(255, 255, 255, 0.6)`
 - **Border Radius:** `18px–22px` cards, `14px` buttons/inputs, `9999px` badges/pills
 - **Semantic Accents:**
-  - Primary / Secondary Text: `#F1F5F9` / `#8FA0B8`
-  - Live / Active / Success: `#00D67D`
-  - Primary Brand Accent: `#1DA1F2`
-  - Wicket (`W`): `#FF4D4F`
-  - Four (`4`): `#00C2FF`
-  - Six (`6`): `#FFB020`
+  - Primary / Secondary / Muted Text: `#14213D` / `#5A6B82` / `#7C8EA6`
+  - Live / Active / Success: `#059669`
+  - Primary Brand Accent: `#0284C7`
+  - Wicket (`W`): `#E11D48`
+  - Four (`4`): `#0284C7`
+  - Six (`6`): `#D97706`
 - **Typography:** `JetBrains Mono` with `font-variant-numeric: tabular-nums` for all scores, overs, run rates, sequence numbers, and timers.
 
 ## 3. Required API & WebSocket Contract

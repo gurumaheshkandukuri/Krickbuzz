@@ -14,10 +14,10 @@ function getInitials(name = '') {
 }
 
 const AVATAR_COLORS = [
-  'bg-[#1DA1F2] text-[#111927]',
-  'bg-[#00D67D] text-[#111927]',
-  'bg-[#FFB020] text-[#111927]',
-  'bg-[#FF4D4F] text-[#111927]',
+  'bg-[#0284C7] text-white',
+  'bg-[#059669] text-white',
+  'bg-[#D97706] text-white',
+  'bg-[#E11D48] text-white',
 ];
 
 function getAvatarColor(name = '') {
@@ -80,11 +80,11 @@ export function ChatTab({
   return (
     <div className="flex flex-col h-[540px] rounded-[20px] neu-raised overflow-hidden">
       <div className="px-4 py-3 flex items-center justify-between">
-        <h2 className="text-sm font-bold text-[#F1F5F9] inline-flex items-center gap-1.5">
-          <MessageSquare className="w-4 h-4 text-[#1DA1F2]" />
+        <h2 className="text-sm font-bold text-[#14213D] inline-flex items-center gap-1.5">
+          <MessageSquare className="w-4 h-4 text-[#0284C7]" />
           Live Match Room
         </h2>
-        <span className="px-2.5 py-0.5 rounded-full neu-inset text-[10px] font-mono-tabular text-[#8FA0B8]">
+        <span className="px-2.5 py-0.5 rounded-full neu-inset text-[10px] font-mono-tabular font-semibold text-[#5A6B82]">
           AI MODERATED · 5 / 10S
         </span>
       </div>
@@ -92,17 +92,17 @@ export function ChatTab({
       {/* Messages */}
       <div className="flex-1 overflow-y-auto px-3.5 py-2 space-y-2.5" aria-label="Chat messages">
         {loading ? (
-          <div className="py-10 text-center text-xs text-[#8FA0B8]" aria-busy="true">
+          <div className="py-10 text-center text-xs text-[#5A6B82]" aria-busy="true">
             Connecting to stadium chat...
           </div>
         ) : error ? (
-          <div role="alert" className="py-6 text-center text-xs text-[#FF4D4F]">
+          <div role="alert" className="py-6 text-center text-xs text-[#E11D48]">
             {error}
           </div>
         ) : messages.length === 0 ? (
           <div className="py-12 text-center space-y-1">
-            <p className="text-xs font-semibold text-[#F1F5F9]">No messages yet</p>
-            <p className="text-[11px] text-[#8FA0B8]">
+            <p className="text-xs font-bold text-[#14213D]">No messages yet</p>
+            <p className="text-[11px] text-[#5A6B82]">
               Be the first fan to drop a reaction!
             </p>
           </div>
@@ -119,17 +119,17 @@ export function ChatTab({
               </div>
               <div className="min-w-0 flex-1 px-3.5 py-2 rounded-[16px] neu-soft">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold text-[#F1F5F9] truncate">
+                  <span className="text-[11px] font-bold text-[#14213D] truncate">
                     {m.userName}
                   </span>
-                  <span className="text-[10px] font-mono-tabular text-[#8FA0B8] shrink-0">
+                  <span className="text-[10px] font-mono-tabular text-[#7C8EA6] shrink-0">
                     {new Date(m.createdAt).toLocaleTimeString([], {
                       hour: '2-digit',
                       minute: '2-digit',
                     })}
                   </span>
                 </div>
-                <p className="mt-0.5 text-xs text-[#CBD5E1] break-words leading-relaxed">
+                <p className="mt-0.5 text-xs text-[#14213D] break-words leading-relaxed">
                   {m.text}
                 </p>
               </div>
@@ -143,7 +143,7 @@ export function ChatTab({
       {postError && (
         <div
           role="alert"
-          className="mx-3.5 mb-2 px-3.5 py-2 rounded-[14px] neu-inset text-xs text-[#FF4D4F] font-medium"
+          className="mx-3.5 mb-2 px-3.5 py-2 rounded-[14px] neu-inset text-xs text-[#E11D48] font-semibold"
         >
           {postError}
         </div>
@@ -161,13 +161,13 @@ export function ChatTab({
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={user ? 'Cheer for your team...' : 'Sign in to join chat...'}
-          className="flex-1 px-3.5 py-2.5 rounded-[14px] neu-inset text-xs text-[#F1F5F9] placeholder-[#64748B]"
+          className="flex-1 px-3.5 py-2.5 rounded-[14px] neu-inset text-xs text-[#14213D] placeholder-[#7C8EA6]"
         />
         <button
           type="submit"
           disabled={sending}
           aria-label="Send message"
-          className="px-4 py-2.5 rounded-[14px] neu-soft bg-[#00D67D] text-[#111927] text-xs font-bold inline-flex items-center gap-1 hover:opacity-90 transition-opacity disabled:opacity-50"
+          className="px-4 py-2.5 rounded-[14px] neu-soft bg-[#059669] text-white text-xs font-bold inline-flex items-center gap-1 hover:opacity-95 transition-opacity disabled:opacity-50"
         >
           <Send className="w-3.5 h-3.5" />
           Send

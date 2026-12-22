@@ -81,17 +81,17 @@ export function AskAiTab({ matchId }) {
         <div className="flex items-center justify-between gap-2">
           <h2
             id="ask-ai-heading"
-            className="text-sm font-bold text-[#F1F5F9] inline-flex items-center gap-1.5"
+            className="text-sm font-bold text-[#14213D] inline-flex items-center gap-1.5"
           >
-            <Sparkles className="w-4 h-4 text-[#1DA1F2]" />
+            <Sparkles className="w-4 h-4 text-[#0284C7]" />
             Ask the Match AI
           </h2>
-          <span className="px-2.5 py-0.5 rounded-full neu-inset text-[10px] font-mono-tabular font-semibold text-[#00D67D]">
+          <span className="px-2.5 py-0.5 rounded-full neu-inset text-[10px] font-mono-tabular font-bold text-[#059669]">
             DATA-GROUNDED
           </span>
         </div>
 
-        <p className="mt-1.5 text-xs text-[#8FA0B8]">
+        <p className="mt-1.5 text-xs text-[#5A6B82]">
           Answers strictly from stored match stats. Never hallucinates numbers; refuses unanswerable questions.
         </p>
 
@@ -106,7 +106,7 @@ export function AskAiTab({ matchId }) {
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="e.g. Who is the top scorer?"
-            className="flex-1 px-3.5 py-2.5 rounded-[14px] neu-inset text-xs text-[#F1F5F9] placeholder-[#64748B]"
+            className="flex-1 px-3.5 py-2.5 rounded-[14px] neu-inset text-xs text-[#14213D] placeholder-[#7C8EA6]"
           />
           <button
             type="button"
@@ -115,8 +115,8 @@ export function AskAiTab({ matchId }) {
             title="Voice Ask the Match"
             className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-all ${
               listening
-                ? 'bg-[#1DA1F2] text-[#111927] neu-soft animate-pulse'
-                : 'neu-soft text-[#1DA1F2] hover:text-[#F1F5F9]'
+                ? 'bg-[#0284C7] text-white neu-soft animate-pulse'
+                : 'neu-soft text-[#0284C7] hover:text-[#14213D]'
             }`}
           >
             {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
@@ -125,7 +125,7 @@ export function AskAiTab({ matchId }) {
             type="submit"
             disabled={loading}
             aria-label="Ask match AI"
-            className="px-4 py-2.5 rounded-[14px] neu-soft bg-[#1DA1F2] text-[#111927] text-xs font-bold inline-flex items-center gap-1 hover:opacity-90 transition-opacity disabled:opacity-50"
+            className="px-4 py-2.5 rounded-[14px] neu-soft bg-[#0284C7] text-white text-xs font-bold inline-flex items-center gap-1 hover:opacity-95 transition-opacity disabled:opacity-50"
           >
             <Send className="w-3.5 h-3.5" />
             Ask
@@ -133,7 +133,7 @@ export function AskAiTab({ matchId }) {
         </form>
 
         {voiceNote && (
-          <p className="mt-2 text-[11px] text-[#FFB020]" role="status">
+          <p className="mt-2 text-[11px] font-medium text-[#D97706]" role="status">
             {voiceNote}
           </p>
         )}
@@ -148,7 +148,7 @@ export function AskAiTab({ matchId }) {
                 setQuestion(q);
                 submitQuestion(q);
               }}
-              className="px-3 py-1.5 rounded-full neu-soft text-[11px] text-[#CBD5E1] hover:text-[#1DA1F2] transition-colors"
+              className="px-3 py-1.5 rounded-full neu-soft text-[11px] font-medium text-[#5A6B82] hover:text-[#0284C7] transition-colors"
             >
               {q}
             </button>
@@ -159,16 +159,16 @@ export function AskAiTab({ matchId }) {
       {/* Thinking Indicator */}
       {loading && (
         <div
-          className="p-4 rounded-[18px] neu-raised flex items-center gap-2.5 text-xs text-[#1DA1F2]"
+          className="p-4 rounded-[18px] neu-raised flex items-center gap-2.5 text-xs font-semibold text-[#0284C7]"
           aria-busy="true"
         >
-          <span className="w-2 h-2 rounded-full bg-[#1DA1F2] animate-live-dot" />
+          <span className="w-2 h-2 rounded-full bg-[#0284C7] animate-live-dot" />
           Querying live match stats...
         </div>
       )}
 
       {error && (
-        <div role="alert" className="p-4 rounded-[18px] neu-raised text-xs text-[#FF4D4F]">
+        <div role="alert" className="p-4 rounded-[18px] neu-raised text-xs font-semibold text-[#E11D48]">
           {error}
         </div>
       )}
@@ -178,10 +178,10 @@ export function AskAiTab({ matchId }) {
           aria-live="polite"
           className="p-4 rounded-[20px] neu-raised space-y-2.5"
         >
-          <div className="px-3 py-1.5 rounded-[12px] neu-inset text-[11px] font-mono-tabular text-[#8FA0B8]">
+          <div className="px-3 py-1.5 rounded-[12px] neu-inset text-[11px] font-mono-tabular font-medium text-[#5A6B82]">
             Q: {askedQuestion}
           </div>
-          <p className="text-sm leading-relaxed text-[#F1F5F9]">{answer}</p>
+          <p className="text-sm leading-relaxed text-[#14213D] font-medium">{answer}</p>
         </section>
       )}
     </div>

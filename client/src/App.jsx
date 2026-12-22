@@ -325,7 +325,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#111927] text-[#F1F5F9] flex flex-col">
+    <div className="min-h-screen bg-[#E8EDF5] text-[#14213D] flex flex-col">
       <BroadcastScoreboard
         match={match}
         scoreboard={scoreboard}
@@ -359,10 +359,10 @@ export default function App() {
                 type="button"
                 aria-selected={active}
                 onClick={() => setMobileTab(tab.id)}
-                className={`py-2 px-2 rounded-[12px] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all ${
+                className={`py-2 px-2 rounded-[12px] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all ${
                   active
-                    ? 'neu-soft text-[#1DA1F2]'
-                    : 'text-[#8FA0B8] hover:text-[#F1F5F9]'
+                    ? 'neu-soft text-[#0284C7]'
+                    : 'text-[#5A6B82] hover:text-[#14213D]'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -395,11 +395,11 @@ export default function App() {
           {/* Left Column (~65%): Live Ball-by-Ball Commentary */}
           <section className="lg:col-span-7 xl:col-span-8 space-y-3" aria-label="Live ball feed">
             <div className="flex items-center justify-between px-1">
-              <h1 className="text-xs font-bold uppercase tracking-wider text-[#8FA0B8] inline-flex items-center gap-1.5">
-                <Activity className="w-3.5 h-3.5 text-[#00D67D]" />
+              <h1 className="text-xs font-bold uppercase tracking-wider text-[#5A6B82] inline-flex items-center gap-1.5">
+                <Activity className="w-3.5 h-3.5 text-[#059669]" />
                 Ball-by-Ball Commentary
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full neu-inset text-[11px] font-mono-tabular text-[#8FA0B8]">
+              <span className="px-2.5 py-0.5 rounded-full neu-inset text-[11px] font-mono-tabular font-semibold text-[#5A6B82]">
                 {balls.length} deliveries
               </span>
             </div>
@@ -432,10 +432,10 @@ export default function App() {
                     type="button"
                     aria-selected={active}
                     onClick={() => setDesktopTab(tab.id)}
-                    className={`py-2 px-2 rounded-[14px] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all ${
+                    className={`py-2 px-2 rounded-[14px] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all ${
                       active
-                        ? 'neu-soft text-[#1DA1F2]'
-                        : 'text-[#8FA0B8] hover:text-[#F1F5F9]'
+                        ? 'neu-soft text-[#0284C7]'
+                        : 'text-[#5A6B82] hover:text-[#14213D]'
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5" />
