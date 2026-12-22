@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Bell, BellOff, LogIn, LogOut, Play, Radio } from 'lucide-react';
 
 function getBallCircleStyle(ball) {
@@ -184,15 +185,56 @@ export function BroadcastScoreboard({
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="text-3xl sm:text-4xl font-bold tracking-tight font-mono-tabular text-[#0F172A]">
-                  {activeTeam} {scoreboard.runs}
-                  <span className="text-[#E11D48]">/{scoreboard.wickets}</span>
+                <span className="text-3xl sm:text-4xl font-bold tracking-tight font-mono-tabular text-[#0F172A] inline-flex items-baseline">
+                  <span className="mr-2">{activeTeam}</span>
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    <motion.span
+                      key={`runs-${scoreboard.runs}`}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.18, ease: 'easeOut' }}
+                      className="inline-block"
+                    >
+                      {scoreboard.runs}
+                    </motion.span>
+                  </AnimatePresence>
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    <motion.span
+                      key={`wkts-${scoreboard.wickets}`}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.18, ease: 'easeOut' }}
+                      className="text-[#E11D48] inline-block"
+                    >
+                      /{scoreboard.wickets}
+                    </motion.span>
+                  </AnimatePresence>
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full neu-inset text-xs font-mono-tabular font-bold text-[#0284C7]">
-                  {scoreboard.overs} ov
+                  <motion.span
+                    key={`ov-${scoreboard.overs}`}
+                    initial={{ opacity: 0.4, y: 3 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.18 }}
+                    className="inline-block"
+                  >
+                    {scoreboard.overs}
+                  </motion.span>{' '}
+                  ov
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full neu-inset text-xs font-mono-tabular font-bold text-[#059669]">
-                  CRR {scoreboard.runRate}
+                  CRR{' '}
+                  <motion.span
+                    key={`crr-${scoreboard.runRate}`}
+                    initial={{ opacity: 0.4, y: 3 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.18 }}
+                    className="inline-block"
+                  >
+                    {scoreboard.runRate}
+                  </motion.span>
                 </span>
               </div>
             </div>
@@ -211,15 +253,18 @@ export function BroadcastScoreboard({
                 </span>
               ) : (
                 currentOverBalls.map((b) => (
-                  <span
+                  <motion.span
                     key={b.seq}
+                    initial={{ scale: 0.78, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ duration: 0.18, ease: 'easeOut' }}
                     className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-mono-tabular shrink-0 ${getBallCircleStyle(
                       b
                     )}`}
                     title={`${b.over}.${b.ballInOver} · ${b.batsman} vs ${b.bowler}`}
                   >
                     {getBallLabel(b)}
-                  </span>
+                  </motion.span>
                 ))
               )}
             </div>
@@ -248,22 +293,29 @@ export function BroadcastScoreboard({
           </div>
 
           {/* Event Ticker Banner */}
-          {flashEvent && (
-            <div
-              role="status"
-              aria-live="assertive"
-              className={`mt-2.5 px-3.5 py-1.5 rounded-[12px] text-xs font-bold tracking-wider uppercase flex items-center justify-between neu-soft animate-ticker-slide text-white ${
-                flashEvent.kind === 'WICKET'
-                  ? 'bg-[#E11D48]'
-                  : flashEvent.kind === 'SIX'
-                    ? 'bg-[#D97706]'
-                    : 'bg-[#0284C7]'
-              }`}
-            >
-              <span>{flashEvent.label}</span>
-              <span className="font-mono-tabular text-[11px] opacity-90">seq #{flashEvent.seq}</span>
-            </div>
-          )}
+          <AnimatePresence>
+            {flashEvent && (
+              <motion.div
+                key={`flash-${flashEvent.seq}`}
+                initial={{ opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2, ease: 'easeOut' }}
+                role="status"
+                aria-live="assertive"
+                className={`mt-2.5 px-3.5 py-1.5 rounded-[12px] text-xs font-bold tracking-wider uppercase flex items-center justify-between neu-soft text-white ${
+                  flashEvent.kind === 'WICKET'
+                    ? 'bg-[#E11D48]'
+                    : flashEvent.kind === 'SIX'
+                      ? 'bg-[#D97706]'
+                      : 'bg-[#0284C7]'
+                }`}
+              >
+                <span>{flashEvent.label}</span>
+                <span className="font-mono-tabular text-[11px] opacity-90">seq #{flashEvent.seq}</span>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </header>

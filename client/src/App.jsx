@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { Activity, MessageCircleQuestion, MessageSquare, Trophy } from 'lucide-react';
 import {
   getBalls,
@@ -325,6 +326,7 @@ export default function App() {
   };
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-[#D8E2F0] text-[#0F172A] flex flex-col">
       <BroadcastScoreboard
         match={match}
@@ -360,14 +362,19 @@ export default function App() {
                 type="button"
                 aria-selected={active}
                 onClick={() => setMobileTab(tab.id)}
-                className={`py-2 px-2 rounded-[12px] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all ${
-                  active
-                    ? 'neu-soft bg-[#1D4ED8] text-white'
-                    : 'text-[#475569] hover:text-[#0F172A]'
+                className={`relative py-2 px-2 rounded-[12px] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors active:scale-[0.98] ${
+                  active ? 'text-white' : 'text-[#475569] hover:text-[#0F172A]'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{tab.label}</span>
+                {active && (
+                  <motion.span
+                    layoutId="activeMobileTab"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-[12px] neu-soft bg-[#1D4ED8]"
+                  />
+                )}
+                <Icon className="relative z-10 w-3.5 h-3.5" />
+                <span className="relative z-10">{tab.label}</span>
               </button>
             );
           })}
@@ -433,20 +440,35 @@ export default function App() {
                     type="button"
                     aria-selected={active}
                     onClick={() => setDesktopTab(tab.id)}
-                    className={`py-1.5 px-2 rounded-[12px] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all ${
-                      active
-                        ? 'neu-soft bg-[#1D4ED8] text-white'
-                        : 'text-[#475569] hover:text-[#0F172A]'
+                    className={`relative py-1.5 px-2 rounded-[12px] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors active:scale-[0.98] ${
+                      active ? 'text-white' : 'text-[#475569] hover:text-[#0F172A]'
                     }`}
                   >
-                    <Icon className="w-3.5 h-3.5" />
-                    <span>{tab.label}</span>
+                    {active && (
+                      <motion.span
+                        layoutId="activeDockTab"
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 rounded-[12px] neu-soft bg-[#1D4ED8]"
+                      />
+                    )}
+                    <Icon className="relative z-10 w-3.5 h-3.5" />
+                    <span className="relative z-10">{tab.label}</span>
                   </button>
                 );
               })}
             </div>
 
-            {renderInteractivePanel(desktopTab)}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={desktopTab}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.16, ease: 'easeOut' }}
+              >
+                {renderInteractivePanel(desktopTab)}
+              </motion.div>
+            </AnimatePresence>
           </aside>
         </div>
       </main>
@@ -457,5 +479,6 @@ export default function App() {
         onAuthSuccess={handleAuthSuccess}
       />
     </div>
+    </MotionConfig>
   );
 }

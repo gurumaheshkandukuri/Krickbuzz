@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { motion } from 'framer-motion';
 import { Award } from 'lucide-react';
 
 function getOutcomeStyle(ball) {
@@ -154,7 +155,14 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
                 </div>
               )}
 
-              <article
+              <motion.article
+                initial={{ opacity: 0, y: -10, backgroundColor: 'rgba(2, 132, 199, 0.12)' }}
+                animate={{ opacity: 1, y: 0, backgroundColor: 'rgba(2, 132, 199, 0)' }}
+                transition={{
+                  opacity: { duration: 0.22, ease: 'easeOut' },
+                  y: { duration: 0.22, ease: 'easeOut' },
+                  backgroundColor: { duration: 1.2, ease: 'easeOut' },
+                }}
                 className={`px-4 py-2.5 flex items-start gap-3 transition-colors ${style.rowCls}`}
               >
                 <div className="flex flex-col items-center gap-1 shrink-0 w-10 pt-0.5">
@@ -179,12 +187,21 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
                   </div>
 
                   <p className="mt-0.5 text-[13.5px] leading-[1.45] text-[#1E293B]">
-                    {ball.commentary || (
+                    {ball.commentary ? (
+                      <motion.span
+                        key={`comm-${ball.seq}`}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ duration: 0.28 }}
+                      >
+                        {ball.commentary}
+                      </motion.span>
+                    ) : (
                       <span className="text-[#64748B] italic">Generating commentary...</span>
                     )}
                   </p>
                 </div>
-              </article>
+              </motion.article>
             </React.Fragment>
           );
         })}

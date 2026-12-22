@@ -4,14 +4,54 @@ const { broadcastBall } = require('../ws/hub');
 const { generateBallCommentaryAsync, generateInningsSummaryAsync } = require('./ai');
 const { scoreOverIfCompleted } = require('./predictionService');
 
-const BATSMEN_BY_INNINGS = {
-  1: ['R. Sharma', 'S. Gill', 'V. Kohli', 'S. Yadav', 'H. Pandya', 'R. Jadeja'],
-  2: ['T. Head', 'M. Marsh', 'S. Smith', 'G. Maxwell', 'M. Stoinis', 'T. David'],
+const SQUAD_BATTING = {
+  1: [
+    'Rohit Sharma',
+    'Yashasvi Jaiswal',
+    'Virat Kohli',
+    'Suryakumar Yadav',
+    'Rishabh Pant',
+    'Hardik Pandya',
+    'Ravindra Jadeja',
+    'Axar Patel',
+    'Kuldeep Yadav',
+    'Jasprit Bumrah',
+    'Arshdeep Singh',
+  ],
+  2: [
+    'Travis Head',
+    'David Warner',
+    'Mitchell Marsh',
+    'Glenn Maxwell',
+    'Josh Inglis',
+    'Marcus Stoinis',
+    'Tim David',
+    'Pat Cummins',
+    'Mitchell Starc',
+    'Josh Hazlewood',
+    'Adam Zampa',
+  ],
 };
 
-const BOWLERS_BY_INNINGS = {
-  1: ['M. Starc', 'P. Cummins', 'J. Hazlewood', 'A. Zampa', 'G. Maxwell'],
-  2: ['J. Bumrah', 'M. Siraj', 'A. Singh', 'K. Yadav', 'H. Pandya'],
+const SQUAD_BOWLING = {
+  // AUS bowling in Innings 1
+  1: [
+    'Mitchell Starc',
+    'Josh Hazlewood',
+    'Pat Cummins',
+    'Adam Zampa',
+    'Glenn Maxwell',
+    'Marcus Stoinis',
+  ],
+  // IND bowling in Innings 2
+  2: [
+    'Arshdeep Singh',
+    'Jasprit Bumrah',
+    'Hardik Pandya',
+    'Axar Patel',
+    'Kuldeep Yadav',
+    'Ravindra Jadeja',
+  ],
 };
 
 const WICKET_TYPES = ['caught', 'bowled', 'lbw', 'run out'];
@@ -37,6 +77,50 @@ function pickRandomOutcome() {
     if (r <= 0) return item;
   }
   return OUTCOME_TABLE[0];
+}
+
+/**
+ * Derives the current striker and non-striker from recorded innings balls,
+ * rotating strike on odd runs and at the end of every completed legal over,
+ * and bringing in the next batter in order on wickets.
+ */
+function deriveCurrentStriker(inningsBalls, innings) {
+  const order = SQUAD_BATTING[innings] || SQUAD_BATTING[1];
+  let striker = order[0];
+  let nonStriker = order[1];
+  let nextIdx = 2;
+
+  for (const b of inningsBalls) {
+    if (b.isWicket) {
+      const incoming = order[nextIdx] || order[order.length - 1];
+      nextIdx = Math.min(order.length, nextIdx + 1);
+      if (b.dismissedPlayer && b.dismissedPlayer === nonStriker) {
+        nonStriker = incoming;
+      } else {
+        striker = incoming;
+      }
+    }
+
+    const runningRuns =
+      (b.runs || 0) + (b.extraType === 'bye' || b.extraType === 'legbye' ? b.extras || 0 : 0);
+    if (runningRuns % 2 === 1) {
+      [striker, nonStriker] = [nonStriker, striker];
+    }
+
+    if (b.isLegal && b.ballInOver === 6) {
+      [striker, nonStriker] = [nonStriker, striker];
+    }
+  }
+
+  return striker;
+}
+
+function selectBowlerForOver(innings, over) {
+  const bowlers = SQUAD_BOWLING[innings] || SQUAD_BOWLING[1];
+  // Rotate across 5 primary bowlers so no bowler bowls consecutive overs
+  const rotation = [0, 1, 0, 1, 2, 3, 4, 2, 3, 4, 5, 3, 4, 2, 5, 0, 1, 2, 0, 1];
+  const idx = rotation[(over - 1) % rotation.length] % bowlers.length;
+  return bowlers[idx];
 }
 
 function buildFallbackCommentary({ batsman, bowler, runs, extraType, isWicket, wicketType }) {
@@ -107,11 +191,9 @@ async function simulateBall(matchId = 'demo', override = {}) {
   const over = Math.floor(nextLegalIndex / 6) + 1;
   const ballInOver = (nextLegalIndex % 6) + 1;
 
-  const batsmenPool = BATSMEN_BY_INNINGS[innings] || BATSMEN_BY_INNINGS[1];
-  const bowlersPool = BOWLERS_BY_INNINGS[innings] || BOWLERS_BY_INNINGS[1];
-
-  const batsman = override.batsman || batsmenPool[board.wickets % batsmenPool.length];
-  const bowler = override.bowler || bowlersPool[(over - 1) % bowlersPool.length];
+  const inningsBalls = balls.filter((b) => b.innings === innings);
+  const batsman = override.batsman || deriveCurrentStriker(inningsBalls, innings);
+  const bowler = override.bowler || selectBowlerForOver(innings, over);
   const wicketType = isWicket
     ? override.wicketType || WICKET_TYPES[Math.floor(Math.random() * WICKET_TYPES.length)]
     : null;

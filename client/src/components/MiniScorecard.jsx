@@ -103,7 +103,7 @@ export function MiniScorecard({ balls, currentInnings }) {
                     <span className="inline-flex items-center gap-1.5">
                       {b.onStrike && (
                         <span
-                          className="w-1.5 h-1.5 rounded-full bg-[#059669] shrink-0"
+                          className="w-1.5 h-1.5 rounded-full bg-[#059669] animate-live-dot shrink-0"
                           title="On strike"
                         />
                       )}

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import { CheckCircle2, Lock, Trophy } from 'lucide-react';
 import { submitPrediction } from '../lib/api';
 
@@ -118,7 +119,7 @@ export function PredictTab({
                 type="button"
                 disabled={disabled}
                 onClick={() => handlePredict(b.id)}
-                className={`p-2.5 rounded-[14px] text-center transition-all ${
+                className={`p-2.5 rounded-[14px] text-center transition-all active:scale-[0.98] ${
                   isChosen
                     ? 'neu-soft bg-[#1D4ED8] text-white'
                     : 'neu-soft text-[#0F172A] hover:text-[#1D4ED8]'
@@ -214,7 +215,12 @@ export function PredictTab({
               </thead>
               <tbody className="divide-y divide-[#0F172A]/[0.07] text-xs">
                 {leaderboard.map((row, idx) => (
-                  <tr key={row.userId} className="hover:bg-[#DCE6F5]/45 transition-colors">
+                  <motion.tr
+                    key={row.userId}
+                    layout
+                    transition={{ duration: 0.22, ease: 'easeOut' }}
+                    className="hover:bg-[#DCE6F5]/45 transition-colors"
+                  >
                     <td className="py-2 pr-2">
                       <span
                         className={`inline-flex items-center justify-center w-6 h-5 rounded-full text-[10px] font-mono-tabular ${getRankBadge(
@@ -233,7 +239,7 @@ export function PredictTab({
                     <td className="py-2 pl-2 text-right font-mono-tabular font-bold text-[#059669]">
                       {row.points}
                     </td>
-                  </tr>
+                  </motion.tr>
                 ))}
               </tbody>
             </table>
