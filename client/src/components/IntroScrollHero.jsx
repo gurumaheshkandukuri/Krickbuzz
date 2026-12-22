@@ -7,6 +7,7 @@ import {
   useTransform,
 } from 'framer-motion';
 import { ArrowDown, ArrowRight, Radio } from 'lucide-react';
+import { MagneticButton } from './MotionPrimitives';
 
 const DUST_PARTICLES = [
   { id: 1, dx: -58, dy: -46, size: 5, color: '#FDE68A' },
@@ -142,14 +143,14 @@ export function IntroScrollHero({ onSkip, matchTitle = 'IND vs AUS · T20I LIVE'
             KRIKBUZZ <span className="text-[#34D399]">LIVE</span>
           </span>
 
-          <button
+          <MagneticButton
             type="button"
             onClick={onSkip}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs font-semibold text-white hover:bg-white/20 transition-colors active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs font-semibold text-white hover:bg-white/20 transition-colors"
           >
             Skip to Live Match
             <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+          </MagneticButton>
         </div>
 
         {/* Center Stage: Headline + Batter + Impact + Ball */}

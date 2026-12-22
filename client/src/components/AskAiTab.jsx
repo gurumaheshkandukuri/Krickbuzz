@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { MessageCircleQuestion, Mic, MicOff, Send } from 'lucide-react';
 import { askMatch } from '../lib/api';
+import { MagneticButton, ProgressSubmitButton } from './MotionPrimitives';
 
 const SUGGESTED_QUESTIONS = [
   'Who is the top scorer?',
@@ -108,7 +109,7 @@ export function AskAiTab({ matchId }) {
             placeholder="e.g. Who is the top scorer?"
             className="flex-1 px-3 py-2 rounded-[12px] neu-inset text-xs text-[#0F172A] placeholder-[#64748B]"
           />
-          <button
+          <MagneticButton
             type="button"
             onClick={handleVoiceAsk}
             aria-label={listening ? 'Listening for voice question' : 'Ask using voice'}
@@ -120,16 +121,16 @@ export function AskAiTab({ matchId }) {
             }`}
           >
             {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-          </button>
-          <button
-            type="submit"
-            disabled={loading}
+          </MagneticButton>
+          <ProgressSubmitButton
+            loading={loading}
+            loadingLabel="..."
             aria-label="Ask match AI"
-            className="px-3.5 py-2 rounded-[12px] neu-soft bg-[#1D4ED8] text-white text-xs font-bold inline-flex items-center gap-1 hover:opacity-95 transition-opacity disabled:opacity-50"
+            className="px-3.5 py-2 rounded-[12px] neu-soft bg-[#1D4ED8] text-white text-xs font-bold hover:opacity-95"
           >
             <Send className="w-3.5 h-3.5" />
             Ask
-          </button>
+          </ProgressSubmitButton>
         </form>
 
         {voiceNote && (

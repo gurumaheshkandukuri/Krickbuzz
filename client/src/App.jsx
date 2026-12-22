@@ -352,13 +352,21 @@ export default function App() {
         onOpenAuth={() => setAuthModalOpen(true)}
         onLogout={handleLogout}
         onSimulateBall={handleSimulateBall}
+        onReplayIntro={() => {
+          setShowIntro(true);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
         simulating={simulating}
         wicketAlertsEnabled={wicketAlertsEnabled}
         onToggleWicketAlerts={handleToggleWicketAlerts}
         isOffline={isOffline}
       />
 
-      <MiniScorecard balls={balls} currentInnings={scoreboard.currentInnings} />
+      <MiniScorecard
+        balls={balls}
+        currentInnings={scoreboard.currentInnings}
+        loading={feedLoading}
+      />
 
       {/* Mobile-only Inset Trough Tab Navigation */}
       <nav aria-label="Match sections" className="lg:hidden px-4 pt-2 pb-1">

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { login, signup } from '../lib/api';
+import { ProgressSubmitButton } from './MotionPrimitives';
 
 export function AuthModal({ isOpen, onClose, onAuthSuccess }) {
   const [mode, setMode] = useState('login');
@@ -150,13 +151,12 @@ export function AuthModal({ isOpen, onClose, onAuthSuccess }) {
             </div>
           )}
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-2.5 rounded-[14px] neu-soft bg-[#0284C7] text-white text-xs font-bold uppercase tracking-wider hover:opacity-95 transition-opacity disabled:opacity-50"
-          >
-            {loading ? 'Please wait...' : mode === 'login' ? 'Log In' : 'Create Fan Account'}
-          </button>
+          <ProgressSubmitButton
+            loading={loading}
+            idleLabel={mode === 'login' ? 'Log In' : 'Create Fan Account'}
+            loadingLabel="Authenticating..."
+            className="w-full py-2.5 rounded-[14px] neu-soft bg-[#0284C7] text-white text-xs font-bold uppercase tracking-wider hover:opacity-95"
+          />
         </form>
       </div>
     </div>

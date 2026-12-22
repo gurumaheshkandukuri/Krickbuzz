@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 
-export function MiniScorecard({ balls, currentInnings }) {
+export function MiniScorecard({ balls, currentInnings, loading = false }) {
   const { topBatters, currentBowler } = useMemo(() => {
     const inningsBalls = balls.filter((b) => b.innings === currentInnings);
     if (inningsBalls.length === 0) {
@@ -76,98 +77,117 @@ export function MiniScorecard({ balls, currentInnings }) {
     return { topBatters: mappedBatters, currentBowler: bowlerSummary };
   }, [balls, currentInnings]);
 
-  if (topBatters.length === 0 && !currentBowler) {
+  if (!loading && topBatters.length === 0 && !currentBowler) {
     return null;
   }
 
   return (
     <section aria-label="Mini live scorecard" className="px-4 py-1.5">
-      <div className="max-w-6xl mx-auto neu-raised rounded-[18px] overflow-hidden grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#0F172A]/[0.07]">
-        {/* Batters Table */}
-        <div className="px-4 py-2 overflow-x-auto min-w-0">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-[#0F172A]/[0.07] text-[10px] font-semibold uppercase tracking-[0.08em] text-[#64748B]">
-                <th className="py-1 pr-2">Batter</th>
-                <th className="py-1 px-1.5 text-right font-mono-tabular">R</th>
-                <th className="py-1 px-1.5 text-right font-mono-tabular">B</th>
-                <th className="py-1 px-1.5 text-right font-mono-tabular">4s</th>
-                <th className="py-1 px-1.5 text-right font-mono-tabular">6s</th>
-                <th className="py-1 pl-1.5 text-right font-mono-tabular">SR</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#0F172A]/[0.07] text-xs">
-              {topBatters.map((b) => (
-                <tr key={b.name} className="hover:bg-[#DCE6F5]/45 transition-colors">
-                  <td className="py-1.5 pr-2 font-semibold text-[#0F172A] truncate max-w-[130px]">
-                    <span className="inline-flex items-center gap-1.5 truncate max-w-full">
-                      {b.onStrike && (
-                        <span
-                          className="w-1.5 h-1.5 rounded-full bg-[#059669] animate-live-dot shrink-0"
-                          title="On strike"
-                        />
-                      )}
-                      <span className="truncate">{b.name}</span>
-                      {b.onStrike && <span className="text-[#059669] font-bold shrink-0">*</span>}
-                    </span>
-                  </td>
-                  <td className="py-1.5 px-1.5 text-right font-mono-tabular font-bold text-[#0284C7]">
-                    {b.runs}
-                  </td>
-                  <td className="py-1.5 px-1.5 text-right font-mono-tabular text-[#475569]">
-                    {b.balls}
-                  </td>
-                  <td className="py-1.5 px-1.5 text-right font-mono-tabular text-[#0F172A]">
-                    {b.fours}
-                  </td>
-                  <td className="py-1.5 px-1.5 text-right font-mono-tabular text-[#0F172A]">
-                    {b.sixes}
-                  </td>
-                  <td className="py-1.5 pl-1.5 text-right font-mono-tabular text-[#475569]">
-                    {b.sr}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <AnimatePresence mode="wait" initial={false}>
+        {loading && topBatters.length === 0 ? (
+          <motion.div
+            key="mini-skeleton"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            className="max-w-6xl mx-auto neu-raised rounded-[18px] h-16 animate-pulse"
+          />
+        ) : (
+          <motion.div
+            key="mini-live"
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+            className="max-w-6xl mx-auto neu-raised rounded-[18px] overflow-hidden grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#0F172A]/[0.07]"
+          >
+            {/* Batters Table */}
+            <div className="px-4 py-2 overflow-x-auto min-w-0">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-[#0F172A]/[0.07] text-[10px] font-semibold uppercase tracking-[0.08em] text-[#64748B]">
+                    <th className="py-1 pr-2">Batter</th>
+                    <th className="py-1 px-1.5 text-right font-mono-tabular">R</th>
+                    <th className="py-1 px-1.5 text-right font-mono-tabular">B</th>
+                    <th className="py-1 px-1.5 text-right font-mono-tabular">4s</th>
+                    <th className="py-1 px-1.5 text-right font-mono-tabular">6s</th>
+                    <th className="py-1 pl-1.5 text-right font-mono-tabular">SR</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#0F172A]/[0.07] text-xs">
+                  {topBatters.map((b) => (
+                    <tr key={b.name} className="hover:bg-[#DCE6F5]/45 transition-colors">
+                      <td className="py-1.5 pr-2 font-semibold text-[#0F172A] truncate max-w-[130px]">
+                        <span className="inline-flex items-center gap-1.5 truncate max-w-full">
+                          {b.onStrike && (
+                            <span
+                              className="w-1.5 h-1.5 rounded-full bg-[#059669] animate-live-dot shrink-0"
+                              title="On strike"
+                            />
+                          )}
+                          <span className="truncate">{b.name}</span>
+                          {b.onStrike && <span className="text-[#059669] font-bold shrink-0">*</span>}
+                        </span>
+                      </td>
+                      <td className="py-1.5 px-1.5 text-right font-mono-tabular font-bold text-[#0284C7]">
+                        {b.runs}
+                      </td>
+                      <td className="py-1.5 px-1.5 text-right font-mono-tabular text-[#475569]">
+                        {b.balls}
+                      </td>
+                      <td className="py-1.5 px-1.5 text-right font-mono-tabular text-[#0F172A]">
+                        {b.fours}
+                      </td>
+                      <td className="py-1.5 px-1.5 text-right font-mono-tabular text-[#0F172A]">
+                        {b.sixes}
+                      </td>
+                      <td className="py-1.5 pl-1.5 text-right font-mono-tabular text-[#475569]">
+                        {b.sr}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
-        {/* Bowler Table */}
-        {currentBowler && (
-          <div className="px-4 py-2 overflow-x-auto min-w-0">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-[#0F172A]/[0.07] text-[10px] font-semibold uppercase tracking-[0.08em] text-[#64748B]">
-                  <th className="py-1 pr-2">Bowler</th>
-                  <th className="py-1 px-2 text-right font-mono-tabular">O</th>
-                  <th className="py-1 px-2 text-right font-mono-tabular">R</th>
-                  <th className="py-1 px-2 text-right font-mono-tabular">W</th>
-                  <th className="py-1 pl-2 text-right font-mono-tabular">ECON</th>
-                </tr>
-              </thead>
-              <tbody className="text-xs">
-                <tr className="hover:bg-[#DCE6F5]/45 transition-colors">
-                  <td className="py-1.5 pr-2 font-semibold text-[#0F172A] truncate max-w-[130px]">
-                    {currentBowler.name}
-                  </td>
-                  <td className="py-1.5 px-2 text-right font-mono-tabular text-[#0F172A]">
-                    {currentBowler.overs}
-                  </td>
-                  <td className="py-1.5 px-2 text-right font-mono-tabular text-[#0F172A]">
-                    {currentBowler.runsConceded}
-                  </td>
-                  <td className="py-1.5 px-2 text-right font-mono-tabular font-bold text-[#E11D48]">
-                    {currentBowler.wickets}
-                  </td>
-                  <td className="py-1.5 pl-2 text-right font-mono-tabular font-bold text-[#059669]">
-                    {currentBowler.economy}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+            {/* Bowler Table */}
+            {currentBowler && (
+              <div className="px-4 py-2 overflow-x-auto min-w-0">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-[#0F172A]/[0.07] text-[10px] font-semibold uppercase tracking-[0.08em] text-[#64748B]">
+                      <th className="py-1 pr-2">Bowler</th>
+                      <th className="py-1 px-2 text-right font-mono-tabular">O</th>
+                      <th className="py-1 px-2 text-right font-mono-tabular">R</th>
+                      <th className="py-1 px-2 text-right font-mono-tabular">W</th>
+                      <th className="py-1 pl-2 text-right font-mono-tabular">ECON</th>
+                    </tr>
+                  </thead>
+                  <tbody className="text-xs">
+                    <tr className="hover:bg-[#DCE6F5]/45 transition-colors">
+                      <td className="py-1.5 pr-2 font-semibold text-[#0F172A] truncate max-w-[130px]">
+                        {currentBowler.name}
+                      </td>
+                      <td className="py-1.5 px-2 text-right font-mono-tabular text-[#0F172A]">
+                        {currentBowler.overs}
+                      </td>
+                      <td className="py-1.5 px-2 text-right font-mono-tabular text-[#0F172A]">
+                        {currentBowler.runsConceded}
+                      </td>
+                      <td className="py-1.5 px-2 text-right font-mono-tabular font-bold text-[#E11D48]">
+                        {currentBowler.wickets}
+                      </td>
+                      <td className="py-1.5 pl-2 text-right font-mono-tabular font-bold text-[#059669]">
+                        {currentBowler.economy}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </motion.div>
         )}
-      </div>
+      </AnimatePresence>
     </section>
   );
 }
