@@ -105,35 +105,36 @@ export function BroadcastScoreboard({
     <header className="sticky top-0 lg:static z-30 bg-[#D8E2F0]/95 pt-2 pb-1 px-4">
       <VelocityTiltCard className="max-w-6xl mx-auto neu-raised rounded-[18px]">
         <div className="rounded-[18px] overflow-visible">
-          {/* Compact Royal-Navy Brand Bar */}
-          <div className="bg-[#0F2957] text-white px-4 h-10 rounded-t-[18px] flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.08em] uppercase text-white">
-                <Radio className="w-3.5 h-3.5 text-[#38BDF8]" />
-                KRIKBUZZ <span className="text-[#34D399]">LIVE</span>
-              </span>
+          {/* Compact Royal-Navy Brand Bar (2-row grid on mobile, single h-10 row on sm+) */}
+          <div className="bg-[#0F2957] text-white px-3.5 sm:px-4 py-2 sm:py-0 sm:h-10 rounded-t-[18px] grid grid-cols-2 sm:flex sm:items-center gap-x-2 gap-y-2">
+            {/* Brand */}
+            <span className="order-1 justify-self-start inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.08em] uppercase text-white whitespace-nowrap shrink-0">
+              <Radio className="w-3.5 h-3.5 text-[#38BDF8]" />
+              KRIKBUZZ <span className="text-[#34D399]">LIVE</span>
+            </span>
 
+            {/* Live Pill (Row 2 left on mobile, next to brand on sm+) */}
+            <span
+              role="status"
+              aria-live="polite"
+              className={`order-3 sm:order-2 justify-self-start sm:mr-auto inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#0A1D40] text-[10px] font-mono-tabular font-bold whitespace-nowrap shrink-0 ${
+                isLive ? 'text-[#34D399]' : 'text-[#FBBF24]'
+              }`}
+            >
               <span
-                role="status"
-                aria-live="polite"
-                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#0A1D40] text-[10px] font-mono-tabular font-bold ${
-                  isLive ? 'text-[#34D399]' : 'text-[#FBBF24]'
+                className={`w-1.5 h-1.5 rounded-full ${
+                  isLive ? 'bg-[#10B981] animate-live-dot' : 'bg-[#FBBF24]'
                 }`}
-              >
-                <span
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    isLive ? 'bg-[#10B981] animate-live-dot' : 'bg-[#FBBF24]'
-                  }`}
-                />
-                {isOffline
-                  ? 'OFFLINE · CACHED'
-                  : isLive
-                    ? `LIVE · ${latencyMs ?? '--'}ms · #${lastSeq}`
-                    : 'RECONNECTING...'}
-              </span>
-            </div>
+              />
+              {isOffline
+                ? 'OFFLINE · CACHED'
+                : isLive
+                  ? `LIVE · ${latencyMs ?? '--'}ms · #${lastSeq}`
+                  : 'RECONNECTING...'}
+            </span>
 
-            <div className="flex items-center gap-2 shrink-0">
+            {/* Wicket Alerts Toggle (Row 2 right on mobile, right group on sm+) */}
+            <div className="order-4 sm:order-3 justify-self-end shrink-0">
               <SquashToggle
                 checked={wicketAlertsEnabled}
                 onToggle={onToggleWicketAlerts}
@@ -149,14 +150,17 @@ export function BroadcastScoreboard({
                   )
                 }
               />
+            </div>
 
+            {/* Auth / Admin Actions (Row 1 right on mobile, far right on sm+) */}
+            <div className="order-2 sm:order-4 justify-self-end flex items-center gap-1.5 shrink-0">
               {user?.role === 'admin' && (
                 <HoldToConfirmButton
                   onConfirm={onSimulateBall}
                   disabled={simulating}
                   aria-label="Hold to simulate next delivery"
                   title="Press and hold 650ms to simulate ball"
-                  className="px-2.5 py-1 rounded-[10px] bg-[#10B981] text-[#0F172A] text-[11px] font-bold hover:opacity-90 transition-opacity disabled:opacity-50"
+                  className="px-2.5 py-1 rounded-[10px] bg-[#10B981] text-[#0F172A] text-[11px] font-bold hover:opacity-90 transition-opacity disabled:opacity-50 whitespace-nowrap"
                 >
                   <Play className="w-3 h-3" />
                   {simulating ? 'Sim...' : 'Hold Sim'}
@@ -231,7 +235,7 @@ export function BroadcastScoreboard({
                 <button
                   type="button"
                   onClick={onOpenAuth}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[10px] bg-[#1D4ED8] text-white text-[11px] font-bold hover:bg-[#2563EB] transition-colors active:scale-[0.98]"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[10px] bg-[#1D4ED8] text-white text-[11px] font-bold hover:bg-[#2563EB] transition-colors active:scale-[0.98] whitespace-nowrap"
                 >
                   <LogIn className="w-3.5 h-3.5" />
                   Sign In
@@ -244,7 +248,7 @@ export function BroadcastScoreboard({
           <div className="neu-hero-body px-4 sm:px-5 py-2.5 rounded-b-[18px]">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
               <div>
-                <div className="flex items-center gap-2 mb-1">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-bold font-mono-tabular uppercase bg-[#1D4ED8] text-white">
                     {teamA}
                   </span>
@@ -346,7 +350,7 @@ export function BroadcastScoreboard({
             </div>
 
             {/* Compact Match Context Strip */}
-            <div className="mt-2 pt-1.5 border-t border-[#0F172A]/[0.07] flex flex-wrap items-center gap-x-5 gap-y-1 text-[11px]">
+            <div className="mt-2 pt-1.5 border-t border-[#0F172A]/[0.07] flex flex-wrap items-center gap-x-3 sm:gap-x-5 gap-y-1 text-[11px]">
               <span className="text-[#64748B] font-semibold uppercase tracking-[0.06em] text-[10px]">
                 Projected (20 ov):{' '}
                 <strong className="font-mono-tabular text-xs text-[#0F172A]">
