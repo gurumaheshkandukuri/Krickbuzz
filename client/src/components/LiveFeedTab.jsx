@@ -1,62 +1,76 @@
-import React from 'react';
-import { Sparkles } from 'lucide-react';
+import React, { useMemo } from 'react';
+import { Award } from 'lucide-react';
 
-function getOutcomeBadge(ball) {
+function getOutcomeStyle(ball) {
   if (ball.isWicket) {
     return {
       label: 'W',
       badgeCls: 'bg-[#E11D48] text-white neu-soft',
-      cardTint: 'bg-[#FCE8EC]',
+      rowCls: 'border-l-[3px] border-l-[#E11D48] bg-[#FCE8EC]/65 hover:bg-[#FCE8EC]',
     };
   }
   if (ball.runs === 6) {
     return {
       label: '6',
       badgeCls: 'bg-[#D97706] text-white neu-soft',
-      cardTint: 'bg-[#FEF3DC]',
+      rowCls: 'border-l-[3px] border-l-[#D97706] bg-[#FEF3DC]/65 hover:bg-[#FEF3DC]',
     };
   }
   if (ball.runs === 4) {
     return {
       label: '4',
       badgeCls: 'bg-[#0284C7] text-white neu-soft',
-      cardTint: 'bg-[#E3F1FC]',
+      rowCls: 'border-l-[3px] border-l-[#0284C7] bg-[#E3F1FC]/65 hover:bg-[#E3F1FC]',
     };
   }
   if (ball.extraType === 'wide') {
     return {
       label: 'Wd',
       badgeCls: 'neu-soft text-[#D97706]',
-      cardTint: '',
+      rowCls: 'hover:bg-[#DCE6F5]/45',
     };
   }
   if (ball.extraType === 'noball') {
     return {
       label: 'Nb',
       badgeCls: 'neu-soft text-[#D97706]',
-      cardTint: '',
+      rowCls: 'hover:bg-[#DCE6F5]/45',
     };
   }
   if (ball.runs === 0 && ball.extras === 0) {
     return {
       label: '•',
       badgeCls: 'neu-soft text-[#64748B] font-bold',
-      cardTint: '',
+      rowCls: 'hover:bg-[#DCE6F5]/45',
     };
   }
   return {
     label: String(ball.totalRuns ?? ball.runs ?? 0),
     badgeCls: 'neu-soft text-[#0F172A] font-bold',
-    cardTint: '',
+    rowCls: 'hover:bg-[#DCE6F5]/45',
   };
 }
 
 export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) {
+  const { ordered, overTotals } = useMemo(() => {
+    const sorted = [...balls].sort((a, b) => b.seq - a.seq);
+    const totals = new Map();
+    for (const b of balls) {
+      const key = `${b.innings}-${b.over}`;
+      const prev = totals.get(key) || { runs: 0, wickets: 0, legalBalls: 0 };
+      prev.runs += b.totalRuns ?? (b.runs || 0) + (b.extras || 0);
+      if (b.isWicket) prev.wickets += 1;
+      if (b.isLegal) prev.legalBalls += 1;
+      totals.set(key, prev);
+    }
+    return { ordered: sorted, overTotals: totals };
+  }, [balls]);
+
   if (loading) {
     return (
-      <div className="space-y-3" aria-busy="true" aria-label="Loading live ball feed">
+      <div className="neu-raised rounded-[18px] overflow-hidden divide-y divide-[#0F172A]/[0.07]" aria-busy="true" aria-label="Loading live ball feed">
         {[1, 2, 3, 4, 5].map((n) => (
-          <div key={n} className="h-20 rounded-[18px] neu-raised animate-pulse" />
+          <div key={n} className="h-16 animate-pulse bg-[#E4ECF7]" />
         ))}
       </div>
     );
@@ -64,12 +78,12 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
 
   if (error) {
     return (
-      <div role="alert" className="p-6 rounded-[20px] neu-raised text-center space-y-3">
+      <div role="alert" className="p-6 rounded-[18px] neu-raised text-center space-y-3">
         <p className="text-xs font-semibold text-[#E11D48]">{error}</p>
         <button
           type="button"
           onClick={onRetry}
-          className="px-4 py-2 rounded-[14px] neu-soft text-xs font-bold text-[#0284C7] hover:text-[#14213D]"
+          className="px-4 py-2 rounded-[12px] neu-soft text-xs font-bold text-[#1D4ED8] hover:text-[#0F172A]"
         >
           Retry Connection
         </button>
@@ -77,42 +91,37 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
     );
   }
 
-  if (balls.length === 0) {
+  if (ordered.length === 0) {
     return (
-      <div className="p-8 rounded-[20px] neu-raised text-center">
-        <p className="text-sm font-bold text-[#14213D]">Match feed is standing by</p>
-        <p className="mt-1 text-xs text-[#5A6B82]">
+      <div className="p-8 rounded-[18px] neu-raised text-center">
+        <p className="text-sm font-bold text-[#0F172A]">Match feed is standing by</p>
+        <p className="mt-1 text-xs text-[#475569]">
           Waiting for the next delivery from the live simulator...
         </p>
       </div>
     );
   }
 
-  const ordered = [...balls].sort((a, b) => b.seq - a.seq);
-
   return (
     <div className="space-y-3">
-      {/* G2 Innings Summary Neumorphic Broadcast Card */}
+      {/* G2 Innings Summary Sheet */}
       {inningsSummary && Array.isArray(inningsSummary.highlights) && (
         <section
-          aria-label={`Innings ${inningsSummary.innings} AI Summary`}
-          className="rounded-[20px] neu-raised p-4 space-y-2.5"
+          aria-label={`Innings ${inningsSummary.innings} Summary`}
+          className="rounded-[18px] neu-raised overflow-hidden"
         >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#D97706] inline-flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5" />
-              Innings {inningsSummary.innings} AI Summary
+          <div className="px-4 py-2 bg-[#FEF3DC] border-b border-[#0F172A]/[0.07] flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#B45309] inline-flex items-center gap-1.5">
+              <Award className="w-3.5 h-3.5" />
+              Innings {inningsSummary.innings} Summary
             </span>
-            <span className="px-2.5 py-0.5 rounded-full neu-inset text-[10px] font-mono-tabular font-bold text-[#D97706]">
-              3 HIGHLIGHTS
+            <span className="text-[10px] font-mono-tabular font-semibold uppercase tracking-[0.08em] text-[#B45309]">
+              3 Highlights
             </span>
           </div>
-          <ol className="space-y-2">
+          <ol className="divide-y divide-[#0F172A]/[0.07]">
             {inningsSummary.highlights.map((h, i) => (
-              <li
-                key={i}
-                className="px-3 py-2 rounded-[14px] neu-inset flex items-start gap-2.5 text-xs text-[#14213D]"
-              >
+              <li key={i} className="px-4 py-2.5 flex items-start gap-2.5 text-[13px] leading-[1.45] text-[#1E293B]">
                 <span className="font-mono-tabular font-bold text-[#D97706] shrink-0">
                   0{i + 1}
                 </span>
@@ -123,46 +132,63 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
         </section>
       )}
 
-      {/* Soft Raised Neumorphic Ball Cards */}
-      <ul className="space-y-3" aria-label="Ball by ball commentary feed">
-        {ordered.map((ball) => {
-          const style = getOutcomeBadge(ball);
-          return (
-            <li
-              key={ball.seq}
-              className={`p-4 rounded-[18px] neu-raised ${style.cardTint} flex items-start gap-3.5 transition-transform hover:-translate-y-0.5`}
-            >
-              <div className="flex flex-col items-center gap-1.5 shrink-0 w-12">
-                <span
-                  className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold font-mono-tabular ${style.badgeCls}`}
-                >
-                  {style.label}
-                </span>
-                <span className="text-[11px] font-bold font-mono-tabular text-[#0284C7]">
-                  {ball.over}.{ball.ballInOver}
-                </span>
-              </div>
+      {/* Single Grouped Raised Sheet with Over Dividers */}
+      <div className="neu-raised rounded-[18px] overflow-hidden divide-y divide-[#0F172A]/[0.07]" role="feed" aria-label="Ball by ball commentary feed">
+        {ordered.map((ball, idx) => {
+          const style = getOutcomeStyle(ball);
+          const prevBall = ordered[idx - 1];
+          const isNewOverGroup =
+            idx > 0 && (prevBall.over !== ball.over || prevBall.innings !== ball.innings);
+          const overSummary = overTotals.get(`${ball.innings}-${ball.over}`);
 
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs sm:text-sm font-bold text-[#0F172A] truncate">
-                    {ball.bowler} to {ball.batsman}
+          return (
+            <React.Fragment key={ball.seq}>
+              {isNewOverGroup && overSummary && (
+                <div className="px-4 py-1.5 bg-[#D8E2F0]/80 flex items-center justify-between text-[10px] font-mono-tabular font-semibold uppercase tracking-[0.08em] text-[#475569]">
+                  <span>
+                    End of Over {ball.over} · Inn {ball.innings}
                   </span>
-                  <span className="px-2 py-0.5 rounded-full neu-inset text-[10px] font-mono-tabular font-semibold text-[#64748B] shrink-0">
-                    #{ball.seq}
+                  <span>
+                    {overSummary.runs} run{overSummary.runs === 1 ? '' : 's'} · {overSummary.wickets} wkt
+                  </span>
+                </div>
+              )}
+
+              <article
+                className={`px-4 py-2.5 flex items-start gap-3 transition-colors ${style.rowCls}`}
+              >
+                <div className="flex flex-col items-center gap-1 shrink-0 w-10 pt-0.5">
+                  <span
+                    className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold font-mono-tabular ${style.badgeCls}`}
+                  >
+                    {style.label}
+                  </span>
+                  <span className="text-[10px] font-bold font-mono-tabular text-[#0284C7]">
+                    {ball.over}.{ball.ballInOver}
                   </span>
                 </div>
 
-                <p className="mt-1.5 text-xs sm:text-[13px] leading-relaxed text-[#475569]">
-                  {ball.commentary || (
-                    <span className="text-[#64748B] italic">Generating AI commentary...</span>
-                  )}
-                </p>
-              </div>
-            </li>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-[#0F172A] truncate">
+                      {ball.bowler} to {ball.batsman}
+                    </span>
+                    <span className="text-[10px] font-mono-tabular text-[#64748B] shrink-0">
+                      #{ball.seq}
+                    </span>
+                  </div>
+
+                  <p className="mt-0.5 text-[13.5px] leading-[1.45] text-[#1E293B]">
+                    {ball.commentary || (
+                      <span className="text-[#64748B] italic">Generating commentary...</span>
+                    )}
+                  </p>
+                </div>
+              </article>
+            </React.Fragment>
           );
         })}
-      </ul>
+      </div>
     </div>
   );
 }

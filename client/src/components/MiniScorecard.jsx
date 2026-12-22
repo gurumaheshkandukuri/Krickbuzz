@@ -1,5 +1,4 @@
 import React, { useMemo } from 'react';
-import { Crosshair, Flame } from 'lucide-react';
 
 export function MiniScorecard({ balls, currentInnings }) {
   const { topBatters, currentBowler } = useMemo(() => {
@@ -82,78 +81,90 @@ export function MiniScorecard({ balls, currentInnings }) {
   }
 
   return (
-    <section aria-label="Mini live scorecard" className="px-4 pt-2 pb-1">
-      <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-3.5">
-        {/* Batters at the Crease */}
-        <div className="neu-raised rounded-[18px] px-4 py-3">
-          <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-[#475569] pb-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#DFEAFA] font-bold text-[#0F172A]">
-              <Flame className="w-3.5 h-3.5 text-[#D97706]" />
-              Batters at the Crease
-            </span>
-            <div className="grid grid-cols-4 gap-3 text-right font-mono-tabular font-semibold w-40">
-              <span>R(B)</span>
-              <span>4s</span>
-              <span>6s</span>
-              <span>SR</span>
-            </div>
-          </div>
-          <div className="space-y-1.5">
-            {topBatters.map((b) => (
-              <div
-                key={b.name}
-                className="px-3 py-1.5 rounded-[12px] neu-inset flex items-center justify-between text-xs"
-              >
-                <span className="font-bold text-[#0F172A] truncate pr-2 inline-flex items-center gap-1.5">
-                  {b.onStrike && (
-                    <span
-                      className="w-2 h-2 rounded-full bg-[#059669] shrink-0"
-                      title="On strike"
-                    />
-                  )}
-                  {b.name}
-                  {b.onStrike && <span className="text-[#059669] font-bold">*</span>}
-                </span>
-                <div className="grid grid-cols-4 gap-3 text-right font-mono-tabular w-40 text-[#0F172A]">
-                  <span className="font-bold text-[#0284C7]">
+    <section aria-label="Mini live scorecard" className="px-4 py-1.5">
+      <div className="max-w-6xl mx-auto neu-raised rounded-[18px] overflow-hidden grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#0F172A]/[0.07]">
+        {/* Batters Table */}
+        <div className="px-4 py-2.5">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-[#0F172A]/[0.07] text-[10px] font-semibold uppercase tracking-[0.08em] text-[#64748B]">
+                <th className="py-1.5 pr-2">Batter</th>
+                <th className="py-1.5 px-1.5 text-right font-mono-tabular">R</th>
+                <th className="py-1.5 px-1.5 text-right font-mono-tabular">B</th>
+                <th className="py-1.5 px-1.5 text-right font-mono-tabular">4s</th>
+                <th className="py-1.5 px-1.5 text-right font-mono-tabular">6s</th>
+                <th className="py-1.5 pl-1.5 text-right font-mono-tabular">SR</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#0F172A]/[0.07] text-xs">
+              {topBatters.map((b) => (
+                <tr key={b.name} className="hover:bg-[#DCE6F5]/45 transition-colors">
+                  <td className="py-1.5 pr-2 font-semibold text-[#0F172A] truncate max-w-[140px]">
+                    <span className="inline-flex items-center gap-1.5">
+                      {b.onStrike && (
+                        <span
+                          className="w-1.5 h-1.5 rounded-full bg-[#059669] shrink-0"
+                          title="On strike"
+                        />
+                      )}
+                      {b.name}
+                      {b.onStrike && <span className="text-[#059669] font-bold">*</span>}
+                    </span>
+                  </td>
+                  <td className="py-1.5 px-1.5 text-right font-mono-tabular font-bold text-[#0284C7]">
                     {b.runs}
-                    <span className="text-[#475569] font-normal">({b.balls})</span>
-                  </span>
-                  <span className="font-semibold">{b.fours}</span>
-                  <span className="font-semibold">{b.sixes}</span>
-                  <span className="text-[#475569]">{b.sr}</span>
-                </div>
-              </div>
-            ))}
-          </div>
+                  </td>
+                  <td className="py-1.5 px-1.5 text-right font-mono-tabular text-[#475569]">
+                    {b.balls}
+                  </td>
+                  <td className="py-1.5 px-1.5 text-right font-mono-tabular text-[#0F172A]">
+                    {b.fours}
+                  </td>
+                  <td className="py-1.5 px-1.5 text-right font-mono-tabular text-[#0F172A]">
+                    {b.sixes}
+                  </td>
+                  <td className="py-1.5 pl-1.5 text-right font-mono-tabular text-[#475569]">
+                    {b.sr}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
 
-        {/* Current Bowler */}
+        {/* Bowler Table */}
         {currentBowler && (
-          <div className="neu-raised rounded-[18px] px-4 py-3 flex flex-col justify-between">
-            <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-[#475569] pb-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E2F3EC] font-bold text-[#0F172A]">
-                <Crosshair className="w-3.5 h-3.5 text-[#059669]" />
-                Current Bowler
-              </span>
-              <div className="grid grid-cols-4 gap-3 text-right font-mono-tabular font-semibold w-40">
-                <span>O</span>
-                <span>R</span>
-                <span>W</span>
-                <span>ECON</span>
-              </div>
-            </div>
-            <div className="px-3 py-2 rounded-[12px] neu-inset flex items-center justify-between text-xs">
-              <span className="font-bold text-[#0F172A] truncate pr-2">
-                {currentBowler.name}
-              </span>
-              <div className="grid grid-cols-4 gap-3 text-right font-mono-tabular w-40 text-[#0F172A]">
-                <span className="font-semibold">{currentBowler.overs}</span>
-                <span className="font-semibold">{currentBowler.runsConceded}</span>
-                <span className="font-bold text-[#E11D48]">{currentBowler.wickets}</span>
-                <span className="font-bold text-[#059669]">{currentBowler.economy}</span>
-              </div>
-            </div>
+          <div className="px-4 py-2.5">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-[#0F172A]/[0.07] text-[10px] font-semibold uppercase tracking-[0.08em] text-[#64748B]">
+                  <th className="py-1.5 pr-2">Bowler</th>
+                  <th className="py-1.5 px-2 text-right font-mono-tabular">O</th>
+                  <th className="py-1.5 px-2 text-right font-mono-tabular">R</th>
+                  <th className="py-1.5 px-2 text-right font-mono-tabular">W</th>
+                  <th className="py-1.5 pl-2 text-right font-mono-tabular">ECON</th>
+                </tr>
+              </thead>
+              <tbody className="text-xs">
+                <tr className="hover:bg-[#DCE6F5]/45 transition-colors">
+                  <td className="py-1.5 pr-2 font-semibold text-[#0F172A] truncate max-w-[140px]">
+                    {currentBowler.name}
+                  </td>
+                  <td className="py-1.5 px-2 text-right font-mono-tabular text-[#0F172A]">
+                    {currentBowler.overs}
+                  </td>
+                  <td className="py-1.5 px-2 text-right font-mono-tabular text-[#0F172A]">
+                    {currentBowler.runsConceded}
+                  </td>
+                  <td className="py-1.5 px-2 text-right font-mono-tabular font-bold text-[#E11D48]">
+                    {currentBowler.wickets}
+                  </td>
+                  <td className="py-1.5 pl-2 text-right font-mono-tabular font-bold text-[#059669]">
+                    {currentBowler.economy}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         )}
       </div>

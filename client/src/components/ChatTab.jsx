@@ -14,7 +14,7 @@ function getInitials(name = '') {
 }
 
 const AVATAR_COLORS = [
-  'bg-[#0284C7] text-white',
+  'bg-[#1D4ED8] text-white',
   'bg-[#059669] text-white',
   'bg-[#D97706] text-white',
   'bg-[#E11D48] text-white',
@@ -78,19 +78,19 @@ export function ChatTab({
   }
 
   return (
-    <div className="flex flex-col h-[540px] rounded-[20px] neu-raised overflow-hidden">
-      <div className="px-4 py-3 flex items-center justify-between">
-        <h2 className="text-sm font-bold text-[#0F172A] inline-flex items-center gap-1.5">
-          <MessageSquare className="w-4 h-4 text-[#0284C7]" />
+    <div className="flex flex-col h-[500px] rounded-[18px] neu-raised overflow-hidden">
+      <div className="px-4 py-2.5 border-b border-[#0F172A]/[0.07] flex items-center justify-between">
+        <h2 className="text-xs font-bold uppercase tracking-[0.08em] text-[#0F172A] inline-flex items-center gap-1.5">
+          <MessageSquare className="w-3.5 h-3.5 text-[#1D4ED8]" />
           Live Match Room
         </h2>
-        <span className="px-2.5 py-0.5 rounded-full neu-inset text-[10px] font-mono-tabular font-semibold text-[#475569]">
-          AI MODERATED · 5 / 10S
+        <span className="text-[10px] font-mono-tabular font-semibold uppercase tracking-[0.08em] text-[#64748B]">
+          Moderated · 5/10s
         </span>
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto px-3.5 py-2 space-y-2.5" aria-label="Chat messages">
+      <div className="flex-1 overflow-y-auto divide-y divide-[#0F172A]/[0.07]" aria-label="Chat messages">
         {loading ? (
           <div className="py-10 text-center text-xs text-[#475569]" aria-busy="true">
             Connecting to stadium chat...
@@ -108,16 +108,16 @@ export function ChatTab({
           </div>
         ) : (
           messages.map((m) => (
-            <div key={m.id} className="flex items-start gap-2.5">
+            <div key={m.id} className="px-4 py-2.5 flex items-start gap-2.5 hover:bg-[#DCE6F5]/45 transition-colors">
               <div
-                className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5 neu-soft ${getAvatarColor(
+                className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5 ${getAvatarColor(
                   m.userName
                 )}`}
                 aria-hidden="true"
               >
                 {getInitials(m.userName)}
               </div>
-              <div className="min-w-0 flex-1 px-3.5 py-2 rounded-[16px] neu-soft">
+              <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] font-bold text-[#0F172A] truncate">
                     {m.userName}
@@ -129,7 +129,7 @@ export function ChatTab({
                     })}
                   </span>
                 </div>
-                <p className="mt-0.5 text-xs text-[#0F172A] break-words leading-relaxed">
+                <p className="mt-0.5 text-[13px] leading-[1.45] text-[#1E293B] break-words">
                   {m.text}
                 </p>
               </div>
@@ -143,14 +143,14 @@ export function ChatTab({
       {postError && (
         <div
           role="alert"
-          className="mx-3.5 mb-2 px-3.5 py-2 rounded-[14px] neu-inset text-xs text-[#E11D48] font-semibold"
+          className="mx-3.5 my-2 px-3 py-1.5 rounded-[12px] neu-inset text-xs text-[#E11D48] font-semibold"
         >
           {postError}
         </div>
       )}
 
       {/* Inset Input + Raised Send */}
-      <form onSubmit={handleSend} className="p-3.5 flex items-center gap-2.5">
+      <form onSubmit={handleSend} className="p-3 border-t border-[#0F172A]/[0.07] flex items-center gap-2">
         <label htmlFor="chat-input" className="sr-only">
           Chat message
         </label>
@@ -161,13 +161,13 @@ export function ChatTab({
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={user ? 'Cheer for your team...' : 'Sign in to join chat...'}
-          className="flex-1 px-3.5 py-2.5 rounded-[14px] neu-inset text-xs text-[#0F172A] placeholder-[#64748B]"
+          className="flex-1 px-3 py-2 rounded-[12px] neu-inset text-xs text-[#0F172A] placeholder-[#64748B]"
         />
         <button
           type="submit"
           disabled={sending}
           aria-label="Send message"
-          className="px-4 py-2.5 rounded-[14px] neu-soft bg-[#059669] text-white text-xs font-bold inline-flex items-center gap-1 hover:opacity-95 transition-opacity disabled:opacity-50"
+          className="px-3.5 py-2 rounded-[12px] neu-soft bg-[#059669] text-white text-xs font-bold inline-flex items-center gap-1 hover:opacity-95 transition-opacity disabled:opacity-50"
         >
           <Send className="w-3.5 h-3.5" />
           Send

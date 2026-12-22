@@ -12,7 +12,7 @@ function getRankBadge(index) {
   if (index === 0) return 'bg-[#D97706] text-white font-bold';
   if (index === 1) return 'bg-[#64748B] text-white font-bold';
   if (index === 2) return 'bg-[#B45309] text-white font-bold';
-  return 'neu-inset text-[#475569]';
+  return 'neu-inset text-[#475569] font-semibold';
 }
 
 export function PredictTab({
@@ -76,39 +76,39 @@ export function PredictTab({
   }
 
   return (
-    <div className="space-y-4">
-      {/* Tactile Over Prediction Poll */}
+    <div className="space-y-3">
+      {/* Over Prediction Card */}
       <section
         aria-labelledby="predict-heading"
-        className="p-4 rounded-[20px] neu-raised"
+        className="p-3.5 rounded-[18px] neu-raised"
       >
         <div className="flex items-start justify-between gap-2">
           <div>
             <h2 id="predict-heading" className="text-sm font-bold text-[#0F172A]">
               Predict Over {targetOver}
             </h2>
-            <p className="text-[11px] text-[#475569] font-mono-tabular mt-0.5">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#64748B] font-mono-tabular mt-0.5">
               INN {targetInnings} · 10 PTS EXACT · 3 PTS ADJACENT
             </p>
           </div>
           {isTargetOverStarted ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full neu-inset text-[10px] font-bold font-mono-tabular text-[#E11D48]">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full neu-inset text-[10px] font-bold font-mono-tabular text-[#E11D48]">
               <Lock className="w-3 h-3" />
               LOCKED
             </span>
           ) : alreadyPredicted ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full neu-inset text-[10px] font-bold font-mono-tabular text-[#059669]">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full neu-inset text-[10px] font-bold font-mono-tabular text-[#059669]">
               <CheckCircle2 className="w-3 h-3" />
               PICKED
             </span>
           ) : (
-            <span className="px-2.5 py-1 rounded-full neu-inset text-[10px] font-mono-tabular font-bold text-[#059669]">
+            <span className="px-2.5 py-0.5 rounded-full neu-inset text-[10px] font-mono-tabular font-bold text-[#059669]">
               OPEN
             </span>
           )}
         </div>
 
-        <div className="mt-3.5 grid grid-cols-3 gap-3">
+        <div className="mt-3 grid grid-cols-3 gap-2.5">
           {BUCKETS.map((b) => {
             const isChosen = alreadyPredicted === b.id || selectedBucket === b.id;
             const disabled = submitting || isTargetOverStarted || Boolean(alreadyPredicted);
@@ -118,7 +118,7 @@ export function PredictTab({
                 type="button"
                 disabled={disabled}
                 onClick={() => handlePredict(b.id)}
-                className={`p-3 rounded-[16px] text-center transition-all ${
+                className={`p-2.5 rounded-[14px] text-center transition-all ${
                   isChosen
                     ? 'neu-soft bg-[#1D4ED8] text-white'
                     : 'neu-soft text-[#0F172A] hover:text-[#1D4ED8]'
@@ -128,14 +128,14 @@ export function PredictTab({
                   {b.label}
                 </div>
                 <div
-                  className={`text-[9px] font-mono-tabular tracking-widest mt-1 ${
+                  className={`text-[9px] font-mono-tabular tracking-[0.08em] mt-1 ${
                     isChosen ? 'text-white/80' : 'text-[#64748B]'
                   }`}
                 >
                   {b.unit}
                 </div>
                 <div
-                  className={`text-[11px] mt-1.5 font-medium ${
+                  className={`text-[11px] mt-1 font-medium ${
                     isChosen ? 'text-white/95' : 'text-[#475569]'
                   }`}
                 >
@@ -147,11 +147,11 @@ export function PredictTab({
         </div>
 
         {!user && (
-          <p className="mt-3 text-xs text-[#475569]">
+          <p className="mt-2.5 text-xs text-[#475569]">
             <button
               type="button"
               onClick={onOpenAuth}
-              className="text-[#0284C7] underline underline-offset-2 font-bold"
+              className="text-[#1D4ED8] underline underline-offset-2 font-bold"
             >
               Sign in
             </button>{' '}
@@ -162,7 +162,7 @@ export function PredictTab({
         {feedback && (
           <div
             role={feedback.type === 'error' ? 'alert' : 'status'}
-            className={`mt-3 px-3.5 py-2 rounded-[14px] neu-inset text-xs font-semibold ${
+            className={`mt-2.5 px-3 py-2 rounded-[12px] neu-inset text-xs font-semibold ${
               feedback.type === 'error' ? 'text-[#E11D48]' : 'text-[#059669]'
             }`}
           >
@@ -171,20 +171,20 @@ export function PredictTab({
         )}
       </section>
 
-      {/* Ranked Leaderboard */}
+      {/* Single Grouped Leaderboard Table */}
       <section
         aria-labelledby="leaderboard-heading"
-        className="p-4 rounded-[20px] neu-raised"
+        className="rounded-[18px] neu-raised overflow-hidden"
       >
-        <div className="flex items-center justify-between pb-3">
+        <div className="px-4 py-2.5 border-b border-[#0F172A]/[0.07] flex items-center justify-between">
           <h2
             id="leaderboard-heading"
-            className="text-sm font-bold text-[#0F172A] inline-flex items-center gap-1.5"
+            className="text-xs font-bold uppercase tracking-[0.08em] text-[#0F172A] inline-flex items-center gap-1.5"
           >
-            <Trophy className="w-4 h-4 text-[#D97706]" />
+            <Trophy className="w-3.5 h-3.5 text-[#D97706]" />
             Live Leaderboard
           </h2>
-          <span className="px-2.5 py-0.5 rounded-full neu-inset text-[11px] font-mono-tabular font-semibold text-[#475569]">
+          <span className="text-[10px] font-mono-tabular font-semibold uppercase tracking-[0.08em] text-[#64748B]">
             {leaderboard.length} fan{leaderboard.length === 1 ? '' : 's'}
           </span>
         </div>
@@ -202,30 +202,41 @@ export function PredictTab({
             No predictions scored yet. Pick the next over above!
           </div>
         ) : (
-          <div className="space-y-2">
-            {leaderboard.map((row, idx) => (
-              <div
-                key={row.userId}
-                className="px-3 py-2 rounded-[14px] neu-soft flex items-center justify-between gap-2 text-xs"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span
-                    className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-[10px] font-mono-tabular shrink-0 ${getRankBadge(
-                      idx
-                    )}`}
-                  >
-                    #{idx + 1}
-                  </span>
-                  <span className="font-bold text-[#0F172A] truncate">{row.name}</span>
-                </div>
-                <div className="flex items-center gap-3 shrink-0 font-mono-tabular">
-                  <span className="text-[11px] text-[#475569]">
-                    {row.correctPredictions}/{row.totalPredictions}
-                  </span>
-                  <span className="font-bold text-[#059669]">{row.points} pts</span>
-                </div>
-              </div>
-            ))}
+          <div className="px-4 py-1.5">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-[#0F172A]/[0.07] text-[10px] font-semibold uppercase tracking-[0.08em] text-[#64748B]">
+                  <th className="py-1.5 pr-2 w-10">#</th>
+                  <th className="py-1.5 pr-2">Fan</th>
+                  <th className="py-1.5 px-2 text-right font-mono-tabular">Hit</th>
+                  <th className="py-1.5 pl-2 text-right font-mono-tabular">Pts</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#0F172A]/[0.07] text-xs">
+                {leaderboard.map((row, idx) => (
+                  <tr key={row.userId} className="hover:bg-[#DCE6F5]/45 transition-colors">
+                    <td className="py-2 pr-2">
+                      <span
+                        className={`inline-flex items-center justify-center w-6 h-5 rounded-full text-[10px] font-mono-tabular ${getRankBadge(
+                          idx
+                        )}`}
+                      >
+                        {idx + 1}
+                      </span>
+                    </td>
+                    <td className="py-2 pr-2 font-semibold text-[#0F172A] truncate max-w-[140px]">
+                      {row.name}
+                    </td>
+                    <td className="py-2 px-2 text-right font-mono-tabular text-[#475569]">
+                      {row.correctPredictions}/{row.totalPredictions}
+                    </td>
+                    <td className="py-2 pl-2 text-right font-mono-tabular font-bold text-[#059669]">
+                      {row.points}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
       </section>
