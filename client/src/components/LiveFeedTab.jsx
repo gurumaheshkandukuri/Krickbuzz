@@ -6,41 +6,48 @@ function getOutcomeBadge(ball) {
     return {
       label: 'W',
       badgeCls: 'bg-[#E11D48] text-white neu-soft',
+      cardTint: 'bg-[#FCE8EC]',
     };
   }
   if (ball.runs === 6) {
     return {
       label: '6',
       badgeCls: 'bg-[#D97706] text-white neu-soft',
+      cardTint: 'bg-[#FEF3DC]',
     };
   }
   if (ball.runs === 4) {
     return {
       label: '4',
       badgeCls: 'bg-[#0284C7] text-white neu-soft',
+      cardTint: 'bg-[#E3F1FC]',
     };
   }
   if (ball.extraType === 'wide') {
     return {
       label: 'Wd',
       badgeCls: 'neu-soft text-[#D97706]',
+      cardTint: '',
     };
   }
   if (ball.extraType === 'noball') {
     return {
       label: 'Nb',
       badgeCls: 'neu-soft text-[#D97706]',
+      cardTint: '',
     };
   }
   if (ball.runs === 0 && ball.extras === 0) {
     return {
       label: '•',
       badgeCls: 'neu-soft text-[#64748B] font-bold',
+      cardTint: '',
     };
   }
   return {
     label: String(ball.totalRuns ?? ball.runs ?? 0),
     badgeCls: 'neu-soft text-[#0F172A] font-bold',
+    cardTint: '',
   };
 }
 
@@ -123,7 +130,7 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
           return (
             <li
               key={ball.seq}
-              className="p-4 rounded-[18px] neu-raised flex items-start gap-3.5 transition-transform hover:-translate-y-0.5"
+              className={`p-4 rounded-[18px] neu-raised ${style.cardTint} flex items-start gap-3.5 transition-transform hover:-translate-y-0.5`}
             >
               <div className="flex flex-col items-center gap-1.5 shrink-0 w-12">
                 <span

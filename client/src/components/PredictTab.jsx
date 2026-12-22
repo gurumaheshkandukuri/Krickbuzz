@@ -120,17 +120,27 @@ export function PredictTab({
                 onClick={() => handlePredict(b.id)}
                 className={`p-3 rounded-[16px] text-center transition-all ${
                   isChosen
-                    ? 'neu-inset text-[#0284C7] ring-1 ring-[#0284C7]/50'
-                    : 'neu-soft text-[#0F172A] hover:text-[#0284C7]'
-                } disabled:opacity-60`}
+                    ? 'neu-soft bg-[#1D4ED8] text-white'
+                    : 'neu-soft text-[#0F172A] hover:text-[#1D4ED8]'
+                } disabled:opacity-75`}
               >
                 <div className="text-base font-bold font-mono-tabular leading-none">
                   {b.label}
                 </div>
-                <div className="text-[9px] font-mono-tabular tracking-widest text-[#64748B] mt-1">
+                <div
+                  className={`text-[9px] font-mono-tabular tracking-widest mt-1 ${
+                    isChosen ? 'text-white/80' : 'text-[#64748B]'
+                  }`}
+                >
                   {b.unit}
                 </div>
-                <div className="text-[11px] text-[#475569] mt-1.5 font-medium">{b.desc}</div>
+                <div
+                  className={`text-[11px] mt-1.5 font-medium ${
+                    isChosen ? 'text-white/95' : 'text-[#475569]'
+                  }`}
+                >
+                  {b.desc}
+                </div>
               </button>
             );
           })}

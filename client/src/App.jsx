@@ -325,7 +325,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#E8EDF5] text-[#0F172A] flex flex-col">
+    <div className="min-h-screen bg-[#D8E2F0] text-[#0F172A] flex flex-col">
       <BroadcastScoreboard
         match={match}
         scoreboard={scoreboard}
@@ -361,7 +361,7 @@ export default function App() {
                 onClick={() => setMobileTab(tab.id)}
                 className={`py-2 px-2 rounded-[12px] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all ${
                   active
-                    ? 'neu-soft text-[#0284C7]'
+                    ? 'neu-soft bg-[#1D4ED8] text-white'
                     : 'text-[#475569] hover:text-[#0F172A]'
                 }`}
               >
@@ -434,7 +434,7 @@ export default function App() {
                     onClick={() => setDesktopTab(tab.id)}
                     className={`py-2 px-2 rounded-[14px] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all ${
                       active
-                        ? 'neu-soft text-[#0284C7]'
+                        ? 'neu-soft bg-[#1D4ED8] text-white'
                         : 'text-[#475569] hover:text-[#0F172A]'
                     }`}
                   >

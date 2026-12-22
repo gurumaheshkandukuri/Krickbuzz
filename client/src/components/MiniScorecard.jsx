@@ -87,7 +87,7 @@ export function MiniScorecard({ balls, currentInnings }) {
         {/* Batters at the Crease */}
         <div className="neu-raised rounded-[18px] px-4 py-3">
           <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-[#475569] pb-2">
-            <span className="inline-flex items-center gap-1.5 font-bold text-[#0F172A]">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#DFEAFA] font-bold text-[#0F172A]">
               <Flame className="w-3.5 h-3.5 text-[#D97706]" />
               Batters at the Crease
             </span>
@@ -132,8 +132,8 @@ export function MiniScorecard({ balls, currentInnings }) {
         {currentBowler && (
           <div className="neu-raised rounded-[18px] px-4 py-3 flex flex-col justify-between">
             <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-[#475569] pb-2">
-              <span className="inline-flex items-center gap-1.5 font-bold text-[#0F172A]">
-                <Crosshair className="w-3.5 h-3.5 text-[#0284C7]" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E2F3EC] font-bold text-[#0F172A]">
+                <Crosshair className="w-3.5 h-3.5 text-[#059669]" />
                 Current Bowler
               </span>
               <div className="grid grid-cols-4 gap-3 text-right font-mono-tabular font-semibold w-40">

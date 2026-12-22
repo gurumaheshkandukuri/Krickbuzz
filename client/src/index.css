@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #E8EDF5;
-  --bg-surface: #EDF2F8;
+  --bg-canvas: #D8E2F0;
+  --bg-surface: #E4ECF7;
   --text-primary: #0F172A;
   --text-secondary: #475569;
   --text-muted: #64748B;
   --accent-live: #059669;
-  --accent-brand: #0284C7;
+  --accent-brand: #1D4ED8;
   --accent-wicket: #E11D48;
   --accent-four: #0284C7;
   --accent-six: #D97706;
@@ -15,7 +15,7 @@
 
 html,
 body {
-  background-color: #E8EDF5;
+  background-color: #D8E2F0;
   color: #0F172A;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
@@ -29,36 +29,40 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* CREX-Inspired Light Neumorphic Elevation System */
+/* Rich CREX-Inspired Light Neumorphic Elevation System */
 @layer components {
   .neu-raised {
-    background-color: #EDF2F8;
-    border: 1px solid rgba(255, 255, 255, 0.6);
+    background-color: #E4ECF7;
+    border: 1px solid rgba(255, 255, 255, 0.55);
     box-shadow:
-      7px 7px 16px rgba(163, 177, 198, 0.55),
-      -7px -7px 16px rgba(255, 255, 255, 0.90);
+      8px 8px 18px rgba(130, 152, 184, 0.52),
+      -6px -6px 16px rgba(255, 255, 255, 0.90);
   }
 
   .neu-soft {
-    background-color: #EDF2F8;
-    border: 1px solid rgba(255, 255, 255, 0.6);
+    background-color: #E4ECF7;
+    border: 1px solid rgba(255, 255, 255, 0.55);
     box-shadow:
-      4px 4px 10px rgba(163, 177, 198, 0.50),
-      -4px -4px 10px rgba(255, 255, 255, 0.88);
+      5px 5px 11px rgba(130, 152, 184, 0.45),
+      -4px -4px 10px rgba(255, 255, 255, 0.85);
   }
 
   .neu-inset {
-    background-color: #E8EDF5;
-    border: 1px solid rgba(255, 255, 255, 0.5);
+    background-color: #D8E2F0;
+    border: 1px solid rgba(255, 255, 255, 0.45);
     box-shadow:
-      inset 4px 4px 9px rgba(163, 177, 198, 0.55),
+      inset 4px 4px 10px rgba(130, 152, 184, 0.50),
       inset -4px -4px 9px rgba(255, 255, 255, 0.85);
+  }
+
+  .neu-hero-body {
+    background: linear-gradient(135deg, #DCE8FA 0%, #EBF2FC 100%);
   }
 }
 
 /* WCAG keyboard focus visibility */
 :focus-visible {
-  outline: 2px solid #0284C7;
+  outline: 2px solid #1D4ED8;
   outline-offset: 2px;
 }
 

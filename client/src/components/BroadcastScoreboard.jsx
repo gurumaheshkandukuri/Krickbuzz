@@ -63,26 +63,26 @@ export function BroadcastScoreboard({
   const inningsLabel = scoreboard.currentInnings === 2 ? '2nd Innings' : '1st Innings';
 
   return (
-    <header className="sticky top-0 z-30 bg-[#E8EDF5]/95 pt-3 pb-2 px-4">
-      <div className="max-w-6xl mx-auto neu-raised rounded-[22px] px-4 sm:px-5 py-3.5">
-        {/* Top Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3">
+    <header className="sticky top-0 z-30 bg-[#D8E2F0]/95 pt-3 pb-2 px-4">
+      <div className="max-w-6xl mx-auto neu-raised rounded-[22px] overflow-hidden">
+        {/* Deep CREX Royal-Navy Brand Bar */}
+        <div className="bg-[#0F2957] text-white px-4 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full neu-soft text-xs font-bold tracking-wider uppercase text-[#0F172A]">
-              <Radio className="w-3.5 h-3.5 text-[#0284C7]" />
-              KRIKBUZZ
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider uppercase text-white">
+              <Radio className="w-3.5 h-3.5 text-[#38BDF8]" />
+              KRIKBUZZ <span className="text-[#34D399]">LIVE</span>
             </span>
 
             <span
               role="status"
               aria-live="polite"
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full neu-soft text-[11px] font-mono-tabular font-bold ${
-                isLive ? 'text-[#059669]' : 'text-[#D97706]'
+              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#0A1D40] text-[11px] font-mono-tabular font-bold ${
+                isLive ? 'text-[#34D399]' : 'text-[#FBBF24]'
               }`}
             >
               <span
                 className={`w-2 h-2 rounded-full ${
-                  isLive ? 'bg-[#059669] animate-live-dot' : 'bg-[#D97706]'
+                  isLive ? 'bg-[#10B981] animate-live-dot' : 'bg-[#FBBF24]'
                 }`}
               />
               {isOffline
@@ -99,10 +99,10 @@ export function BroadcastScoreboard({
               onClick={onToggleWicketAlerts}
               aria-label={wicketAlertsEnabled ? 'Disable wicket alerts' : 'Enable wicket alerts'}
               title={wicketAlertsEnabled ? 'Wicket alerts ON' : 'Wicket alerts OFF'}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[14px] text-[11px] font-semibold transition-all ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[12px] text-[11px] font-semibold transition-colors ${
                 wicketAlertsEnabled
-                  ? 'neu-inset text-[#059669]'
-                  : 'neu-soft text-[#475569] hover:text-[#0F172A]'
+                  ? 'bg-[#10B981] text-[#0F172A]'
+                  : 'bg-[#1B3A70] text-white/90 hover:bg-[#234888]'
               }`}
             >
               {wicketAlertsEnabled ? (
@@ -119,7 +119,7 @@ export function BroadcastScoreboard({
                 onClick={onSimulateBall}
                 disabled={simulating}
                 aria-label="Simulate next delivery"
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[14px] neu-soft bg-[#059669] text-white text-[11px] font-bold hover:opacity-90 transition-opacity disabled:opacity-50"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[12px] bg-[#10B981] text-[#0F172A] text-[11px] font-bold hover:opacity-90 transition-opacity disabled:opacity-50"
               >
                 <Play className="w-3 h-3" />
                 {simulating ? 'Simulating...' : 'Sim Ball'}
@@ -132,19 +132,19 @@ export function BroadcastScoreboard({
                 onClick={onLogout}
                 aria-label="Log out"
                 title={`Signed in as ${user.name} (${user.role})`}
-                className="inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full neu-soft text-[11px] text-[#0F172A] hover:text-[#0284C7] transition-colors"
+                className="inline-flex items-center gap-2 pl-1.5 pr-2.5 py-0.5 rounded-full bg-[#1B3A70] text-[11px] text-white hover:bg-[#234888] transition-colors"
               >
-                <span className="w-6 h-6 rounded-full bg-[#0284C7] text-white text-[10px] font-bold flex items-center justify-center">
+                <span className="w-5 h-5 rounded-full bg-[#38BDF8] text-[#0F172A] text-[10px] font-bold flex items-center justify-center">
                   {getInitials(user.name)}
                 </span>
                 <span className="max-w-[84px] truncate font-semibold">{user.name}</span>
-                <LogOut className="w-3 h-3 text-[#475569]" />
+                <LogOut className="w-3 h-3 text-white/75" />
               </button>
             ) : (
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[14px] neu-soft text-[11px] font-bold text-[#0284C7] hover:text-[#0F172A] transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[12px] bg-[#1D4ED8] text-white text-[11px] font-bold hover:bg-[#2563EB] transition-colors"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 Sign In
@@ -153,81 +153,85 @@ export function BroadcastScoreboard({
           </div>
         </div>
 
-        {/* Hero Scoreboard Focal Point + Inset Over Track */}
-        <div className="pt-2 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
-          <div>
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold font-mono-tabular uppercase bg-[#1D4ED8] text-white">
-                {teamA}
-              </span>
-              <span className="text-[10px] font-mono-tabular font-semibold text-[#64748B]">VS</span>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold font-mono-tabular uppercase bg-[#D97706] text-white">
-                {teamB}
-              </span>
-              <span className="text-xs text-[#475569] font-semibold ml-1">
-                {inningsLabel} · {activeTeam} batting
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="text-4xl sm:text-5xl font-bold tracking-tight font-mono-tabular text-[#0F172A]">
-                {activeTeam} {scoreboard.runs}
-                <span className="text-[#E11D48]">/{scoreboard.wickets}</span>
-              </span>
-              <span className="px-3 py-1 rounded-full neu-inset text-xs sm:text-sm font-mono-tabular font-bold text-[#0284C7]">
-                {scoreboard.overs} ov
-              </span>
-              <span className="px-3 py-1 rounded-full neu-inset text-xs font-mono-tabular font-bold text-[#059669]">
-                CRR {scoreboard.runRate}
-              </span>
-            </div>
-          </div>
-
-          {/* Inset Neumorphic "This Over" Well */}
-          <div
-            className="flex items-center gap-2 overflow-x-auto neu-inset rounded-full px-3.5 py-2"
-            aria-label="Current over deliveries"
-          >
-            <span className="text-[10px] font-mono-tabular uppercase tracking-wider text-[#475569] font-bold mr-1 shrink-0">
-              THIS OVER
-            </span>
-            {currentOverBalls.length === 0 ? (
-              <span className="text-xs font-mono-tabular text-[#64748B]">
-                Waiting for delivery...
-              </span>
-            ) : (
-              currentOverBalls.map((b) => (
-                <span
-                  key={b.seq}
-                  className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-mono-tabular shrink-0 ${getBallCircleStyle(
-                    b
-                  )}`}
-                  title={`${b.over}.${b.ballInOver} · ${b.batsman} vs ${b.bowler}`}
-                >
-                  {getBallLabel(b)}
+        {/* Hero Scoreboard Body */}
+        <div className="neu-hero-body px-4 sm:px-5 py-3.5">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+            <div>
+              <div className="flex items-center gap-2 mb-1.5">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold font-mono-tabular uppercase bg-[#1D4ED8] text-white">
+                  {teamA}
                 </span>
-              ))
-            )}
-          </div>
-        </div>
+                <span className="text-[10px] font-mono-tabular font-semibold text-[#64748B]">
+                  VS
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold font-mono-tabular uppercase bg-[#D97706] text-white">
+                  {teamB}
+                </span>
+                <span className="text-xs text-[#475569] font-semibold ml-1">
+                  {inningsLabel} · {activeTeam} batting
+                </span>
+              </div>
 
-        {/* Event Ticker Banner */}
-        {flashEvent && (
-          <div
-            role="status"
-            aria-live="assertive"
-            className={`mt-3 px-4 py-2 rounded-[14px] text-xs font-bold tracking-wider uppercase flex items-center justify-between neu-soft animate-ticker-slide text-white ${
-              flashEvent.kind === 'WICKET'
-                ? 'bg-[#E11D48]'
-                : flashEvent.kind === 'SIX'
-                  ? 'bg-[#D97706]'
-                  : 'bg-[#0284C7]'
-            }`}
-          >
-            <span>{flashEvent.label}</span>
-            <span className="font-mono-tabular text-[11px] opacity-90">seq #{flashEvent.seq}</span>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="text-4xl sm:text-5xl font-bold tracking-tight font-mono-tabular text-[#0F172A]">
+                  {activeTeam} {scoreboard.runs}
+                  <span className="text-[#E11D48]">/{scoreboard.wickets}</span>
+                </span>
+                <span className="px-3 py-1 rounded-full neu-inset text-xs sm:text-sm font-mono-tabular font-bold text-[#0284C7]">
+                  {scoreboard.overs} ov
+                </span>
+                <span className="px-3 py-1 rounded-full neu-inset text-xs font-mono-tabular font-bold text-[#059669]">
+                  CRR {scoreboard.runRate}
+                </span>
+              </div>
+            </div>
+
+            {/* Inset Neumorphic "This Over" Well */}
+            <div
+              className="flex items-center gap-2 overflow-x-auto neu-inset rounded-full px-3.5 py-2"
+              aria-label="Current over deliveries"
+            >
+              <span className="text-[10px] font-mono-tabular uppercase tracking-wider text-[#475569] font-bold mr-1 shrink-0">
+                THIS OVER
+              </span>
+              {currentOverBalls.length === 0 ? (
+                <span className="text-xs font-mono-tabular text-[#64748B]">
+                  Waiting for delivery...
+                </span>
+              ) : (
+                currentOverBalls.map((b) => (
+                  <span
+                    key={b.seq}
+                    className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-mono-tabular shrink-0 ${getBallCircleStyle(
+                      b
+                    )}`}
+                    title={`${b.over}.${b.ballInOver} · ${b.batsman} vs ${b.bowler}`}
+                  >
+                    {getBallLabel(b)}
+                  </span>
+                ))
+              )}
+            </div>
           </div>
-        )}
+
+          {/* Event Ticker Banner */}
+          {flashEvent && (
+            <div
+              role="status"
+              aria-live="assertive"
+              className={`mt-3 px-4 py-2 rounded-[14px] text-xs font-bold tracking-wider uppercase flex items-center justify-between neu-soft animate-ticker-slide text-white ${
+                flashEvent.kind === 'WICKET'
+                  ? 'bg-[#E11D48]'
+                  : flashEvent.kind === 'SIX'
+                    ? 'bg-[#D97706]'
+                    : 'bg-[#0284C7]'
+              }`}
+            >
+              <span>{flashEvent.label}</span>
+              <span className="font-mono-tabular text-[11px] opacity-90">seq #{flashEvent.seq}</span>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   );
