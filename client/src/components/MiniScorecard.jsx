@@ -86,12 +86,12 @@ export function MiniScorecard({ balls, currentInnings }) {
       <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-3.5">
         {/* Batters at the Crease */}
         <div className="neu-raised rounded-[18px] px-4 py-3">
-          <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-[#5A6B82] pb-2">
-            <span className="inline-flex items-center gap-1.5 font-bold text-[#14213D]">
+          <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-[#475569] pb-2">
+            <span className="inline-flex items-center gap-1.5 font-bold text-[#0F172A]">
               <Flame className="w-3.5 h-3.5 text-[#D97706]" />
               Batters at the Crease
             </span>
-            <div className="grid grid-cols-4 gap-3 text-right font-mono-tabular w-40">
+            <div className="grid grid-cols-4 gap-3 text-right font-mono-tabular font-semibold w-40">
               <span>R(B)</span>
               <span>4s</span>
               <span>6s</span>
@@ -104,7 +104,7 @@ export function MiniScorecard({ balls, currentInnings }) {
                 key={b.name}
                 className="px-3 py-1.5 rounded-[12px] neu-inset flex items-center justify-between text-xs"
               >
-                <span className="font-semibold text-[#14213D] truncate pr-2 inline-flex items-center gap-1.5">
+                <span className="font-bold text-[#0F172A] truncate pr-2 inline-flex items-center gap-1.5">
                   {b.onStrike && (
                     <span
                       className="w-2 h-2 rounded-full bg-[#059669] shrink-0"
@@ -114,14 +114,14 @@ export function MiniScorecard({ balls, currentInnings }) {
                   {b.name}
                   {b.onStrike && <span className="text-[#059669] font-bold">*</span>}
                 </span>
-                <div className="grid grid-cols-4 gap-3 text-right font-mono-tabular w-40 text-[#14213D]">
+                <div className="grid grid-cols-4 gap-3 text-right font-mono-tabular w-40 text-[#0F172A]">
                   <span className="font-bold text-[#0284C7]">
                     {b.runs}
-                    <span className="text-[#5A6B82] font-normal">({b.balls})</span>
+                    <span className="text-[#475569] font-normal">({b.balls})</span>
                   </span>
-                  <span>{b.fours}</span>
-                  <span>{b.sixes}</span>
-                  <span className="text-[#5A6B82]">{b.sr}</span>
+                  <span className="font-semibold">{b.fours}</span>
+                  <span className="font-semibold">{b.sixes}</span>
+                  <span className="text-[#475569]">{b.sr}</span>
                 </div>
               </div>
             ))}
@@ -131,12 +131,12 @@ export function MiniScorecard({ balls, currentInnings }) {
         {/* Current Bowler */}
         {currentBowler && (
           <div className="neu-raised rounded-[18px] px-4 py-3 flex flex-col justify-between">
-            <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-[#5A6B82] pb-2">
-              <span className="inline-flex items-center gap-1.5 font-bold text-[#14213D]">
+            <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-[#475569] pb-2">
+              <span className="inline-flex items-center gap-1.5 font-bold text-[#0F172A]">
                 <Crosshair className="w-3.5 h-3.5 text-[#0284C7]" />
                 Current Bowler
               </span>
-              <div className="grid grid-cols-4 gap-3 text-right font-mono-tabular w-40">
+              <div className="grid grid-cols-4 gap-3 text-right font-mono-tabular font-semibold w-40">
                 <span>O</span>
                 <span>R</span>
                 <span>W</span>
@@ -144,12 +144,12 @@ export function MiniScorecard({ balls, currentInnings }) {
               </div>
             </div>
             <div className="px-3 py-2 rounded-[12px] neu-inset flex items-center justify-between text-xs">
-              <span className="font-semibold text-[#14213D] truncate pr-2">
+              <span className="font-bold text-[#0F172A] truncate pr-2">
                 {currentBowler.name}
               </span>
-              <div className="grid grid-cols-4 gap-3 text-right font-mono-tabular w-40 text-[#14213D]">
-                <span>{currentBowler.overs}</span>
-                <span>{currentBowler.runsConceded}</span>
+              <div className="grid grid-cols-4 gap-3 text-right font-mono-tabular w-40 text-[#0F172A]">
+                <span className="font-semibold">{currentBowler.overs}</span>
+                <span className="font-semibold">{currentBowler.runsConceded}</span>
                 <span className="font-bold text-[#E11D48]">{currentBowler.wickets}</span>
                 <span className="font-bold text-[#059669]">{currentBowler.economy}</span>
               </div>

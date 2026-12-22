@@ -12,7 +12,7 @@ function getRankBadge(index) {
   if (index === 0) return 'bg-[#D97706] text-white font-bold';
   if (index === 1) return 'bg-[#64748B] text-white font-bold';
   if (index === 2) return 'bg-[#B45309] text-white font-bold';
-  return 'neu-inset text-[#5A6B82]';
+  return 'neu-inset text-[#475569]';
 }
 
 export function PredictTab({
@@ -84,10 +84,10 @@ export function PredictTab({
       >
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h2 id="predict-heading" className="text-sm font-bold text-[#14213D]">
+            <h2 id="predict-heading" className="text-sm font-bold text-[#0F172A]">
               Predict Over {targetOver}
             </h2>
-            <p className="text-[11px] text-[#5A6B82] font-mono-tabular mt-0.5">
+            <p className="text-[11px] text-[#475569] font-mono-tabular mt-0.5">
               INN {targetInnings} · 10 PTS EXACT · 3 PTS ADJACENT
             </p>
           </div>
@@ -121,23 +121,23 @@ export function PredictTab({
                 className={`p-3 rounded-[16px] text-center transition-all ${
                   isChosen
                     ? 'neu-inset text-[#0284C7] ring-1 ring-[#0284C7]/50'
-                    : 'neu-soft text-[#14213D] hover:text-[#0284C7]'
+                    : 'neu-soft text-[#0F172A] hover:text-[#0284C7]'
                 } disabled:opacity-60`}
               >
                 <div className="text-base font-bold font-mono-tabular leading-none">
                   {b.label}
                 </div>
-                <div className="text-[9px] font-mono-tabular tracking-widest text-[#7C8EA6] mt-1">
+                <div className="text-[9px] font-mono-tabular tracking-widest text-[#64748B] mt-1">
                   {b.unit}
                 </div>
-                <div className="text-[11px] text-[#5A6B82] mt-1.5 font-medium">{b.desc}</div>
+                <div className="text-[11px] text-[#475569] mt-1.5 font-medium">{b.desc}</div>
               </button>
             );
           })}
         </div>
 
         {!user && (
-          <p className="mt-3 text-xs text-[#5A6B82]">
+          <p className="mt-3 text-xs text-[#475569]">
             <button
               type="button"
               onClick={onOpenAuth}
@@ -169,18 +169,18 @@ export function PredictTab({
         <div className="flex items-center justify-between pb-3">
           <h2
             id="leaderboard-heading"
-            className="text-sm font-bold text-[#14213D] inline-flex items-center gap-1.5"
+            className="text-sm font-bold text-[#0F172A] inline-flex items-center gap-1.5"
           >
             <Trophy className="w-4 h-4 text-[#D97706]" />
             Live Leaderboard
           </h2>
-          <span className="px-2.5 py-0.5 rounded-full neu-inset text-[11px] font-mono-tabular font-semibold text-[#5A6B82]">
+          <span className="px-2.5 py-0.5 rounded-full neu-inset text-[11px] font-mono-tabular font-semibold text-[#475569]">
             {leaderboard.length} fan{leaderboard.length === 1 ? '' : 's'}
           </span>
         </div>
 
         {leaderboardLoading ? (
-          <div className="py-6 text-center text-xs text-[#5A6B82]" aria-busy="true">
+          <div className="py-6 text-center text-xs text-[#475569]" aria-busy="true">
             Loading leaderboard...
           </div>
         ) : leaderboardError ? (
@@ -188,7 +188,7 @@ export function PredictTab({
             {leaderboardError}
           </div>
         ) : leaderboard.length === 0 ? (
-          <div className="py-6 text-center text-xs text-[#5A6B82]">
+          <div className="py-6 text-center text-xs text-[#475569]">
             No predictions scored yet. Pick the next over above!
           </div>
         ) : (
@@ -206,10 +206,10 @@ export function PredictTab({
                   >
                     #{idx + 1}
                   </span>
-                  <span className="font-bold text-[#14213D] truncate">{row.name}</span>
+                  <span className="font-bold text-[#0F172A] truncate">{row.name}</span>
                 </div>
                 <div className="flex items-center gap-3 shrink-0 font-mono-tabular">
-                  <span className="text-[11px] text-[#5A6B82]">
+                  <span className="text-[11px] text-[#475569]">
                     {row.correctPredictions}/{row.totalPredictions}
                   </span>
                   <span className="font-bold text-[#059669]">{row.points} pts</span>

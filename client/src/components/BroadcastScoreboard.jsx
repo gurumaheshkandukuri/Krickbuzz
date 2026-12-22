@@ -12,12 +12,12 @@ function getBallCircleStyle(ball) {
     return 'bg-[#0284C7] text-white font-bold neu-soft';
   }
   if (ball.extraType === 'wide' || ball.extraType === 'noball') {
-    return 'neu-soft text-[#D97706] font-semibold';
+    return 'neu-soft text-[#D97706] font-bold';
   }
   if (ball.runs === 0 && ball.extras === 0) {
-    return 'neu-soft text-[#7C8EA6]';
+    return 'neu-soft text-[#64748B] font-bold';
   }
-  return 'neu-soft text-[#14213D] font-semibold';
+  return 'neu-soft text-[#0F172A] font-bold';
 }
 
 function getBallLabel(ball) {
@@ -68,7 +68,7 @@ export function BroadcastScoreboard({
         {/* Top Bar */}
         <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full neu-soft text-xs font-bold tracking-wider uppercase text-[#14213D]">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full neu-soft text-xs font-bold tracking-wider uppercase text-[#0F172A]">
               <Radio className="w-3.5 h-3.5 text-[#0284C7]" />
               KRIKBUZZ
             </span>
@@ -76,7 +76,7 @@ export function BroadcastScoreboard({
             <span
               role="status"
               aria-live="polite"
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full neu-soft text-[11px] font-mono-tabular font-semibold ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full neu-soft text-[11px] font-mono-tabular font-bold ${
                 isLive ? 'text-[#059669]' : 'text-[#D97706]'
               }`}
             >
@@ -102,7 +102,7 @@ export function BroadcastScoreboard({
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[14px] text-[11px] font-semibold transition-all ${
                 wicketAlertsEnabled
                   ? 'neu-inset text-[#059669]'
-                  : 'neu-soft text-[#5A6B82] hover:text-[#14213D]'
+                  : 'neu-soft text-[#475569] hover:text-[#0F172A]'
               }`}
             >
               {wicketAlertsEnabled ? (
@@ -132,19 +132,19 @@ export function BroadcastScoreboard({
                 onClick={onLogout}
                 aria-label="Log out"
                 title={`Signed in as ${user.name} (${user.role})`}
-                className="inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full neu-soft text-[11px] text-[#14213D] hover:text-[#0284C7] transition-colors"
+                className="inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full neu-soft text-[11px] text-[#0F172A] hover:text-[#0284C7] transition-colors"
               >
                 <span className="w-6 h-6 rounded-full bg-[#0284C7] text-white text-[10px] font-bold flex items-center justify-center">
                   {getInitials(user.name)}
                 </span>
                 <span className="max-w-[84px] truncate font-semibold">{user.name}</span>
-                <LogOut className="w-3 h-3 text-[#5A6B82]" />
+                <LogOut className="w-3 h-3 text-[#475569]" />
               </button>
             ) : (
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[14px] neu-soft text-[11px] font-bold text-[#0284C7] hover:text-[#14213D] transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[14px] neu-soft text-[11px] font-bold text-[#0284C7] hover:text-[#0F172A] transition-colors"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 Sign In
@@ -157,35 +157,24 @@ export function BroadcastScoreboard({
         <div className="pt-2 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
           <div>
             <div className="flex items-center gap-2 mb-1.5">
-              <span
-                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold font-mono-tabular uppercase ${
-                  activeTeam === teamA
-                    ? 'bg-[#0284C7] text-white'
-                    : 'neu-inset text-[#5A6B82]'
-                }`}
-              >
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold font-mono-tabular uppercase bg-[#1D4ED8] text-white">
                 {teamA}
               </span>
-              <span className="text-[10px] font-mono-tabular text-[#7C8EA6]">VS</span>
-              <span
-                className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold font-mono-tabular uppercase ${
-                  activeTeam === teamB
-                    ? 'bg-[#D97706] text-white'
-                    : 'neu-inset text-[#5A6B82]'
-                }`}
-              >
+              <span className="text-[10px] font-mono-tabular font-semibold text-[#64748B]">VS</span>
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold font-mono-tabular uppercase bg-[#D97706] text-white">
                 {teamB}
               </span>
-              <span className="text-xs text-[#5A6B82] font-medium ml-1">
+              <span className="text-xs text-[#475569] font-semibold ml-1">
                 {inningsLabel} · {activeTeam} batting
               </span>
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="text-4xl sm:text-5xl font-bold tracking-tight font-mono-tabular text-[#14213D]">
-                {activeTeam} {scoreboard.runs}/{scoreboard.wickets}
+              <span className="text-4xl sm:text-5xl font-bold tracking-tight font-mono-tabular text-[#0F172A]">
+                {activeTeam} {scoreboard.runs}
+                <span className="text-[#E11D48]">/{scoreboard.wickets}</span>
               </span>
-              <span className="px-3 py-1 rounded-full neu-inset text-xs sm:text-sm font-mono-tabular font-semibold text-[#14213D]">
+              <span className="px-3 py-1 rounded-full neu-inset text-xs sm:text-sm font-mono-tabular font-bold text-[#0284C7]">
                 {scoreboard.overs} ov
               </span>
               <span className="px-3 py-1 rounded-full neu-inset text-xs font-mono-tabular font-bold text-[#059669]">
@@ -199,11 +188,11 @@ export function BroadcastScoreboard({
             className="flex items-center gap-2 overflow-x-auto neu-inset rounded-full px-3.5 py-2"
             aria-label="Current over deliveries"
           >
-            <span className="text-[10px] font-mono-tabular uppercase tracking-wider text-[#5A6B82] font-semibold mr-1 shrink-0">
+            <span className="text-[10px] font-mono-tabular uppercase tracking-wider text-[#475569] font-bold mr-1 shrink-0">
               THIS OVER
             </span>
             {currentOverBalls.length === 0 ? (
-              <span className="text-xs font-mono-tabular text-[#7C8EA6]">
+              <span className="text-xs font-mono-tabular text-[#64748B]">
                 Waiting for delivery...
               </span>
             ) : (

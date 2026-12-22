@@ -325,7 +325,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#E8EDF5] text-[#14213D] flex flex-col">
+    <div className="min-h-screen bg-[#E8EDF5] text-[#0F172A] flex flex-col">
       <BroadcastScoreboard
         match={match}
         scoreboard={scoreboard}
@@ -362,7 +362,7 @@ export default function App() {
                 className={`py-2 px-2 rounded-[12px] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all ${
                   active
                     ? 'neu-soft text-[#0284C7]'
-                    : 'text-[#5A6B82] hover:text-[#14213D]'
+                    : 'text-[#475569] hover:text-[#0F172A]'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -395,11 +395,11 @@ export default function App() {
           {/* Left Column (~65%): Live Ball-by-Ball Commentary */}
           <section className="lg:col-span-7 xl:col-span-8 space-y-3" aria-label="Live ball feed">
             <div className="flex items-center justify-between px-1">
-              <h1 className="text-xs font-bold uppercase tracking-wider text-[#5A6B82] inline-flex items-center gap-1.5">
+              <h1 className="text-xs font-bold uppercase tracking-wider text-[#475569] inline-flex items-center gap-1.5">
                 <Activity className="w-3.5 h-3.5 text-[#059669]" />
                 Ball-by-Ball Commentary
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full neu-inset text-[11px] font-mono-tabular font-semibold text-[#5A6B82]">
+              <span className="px-2.5 py-0.5 rounded-full neu-inset text-[11px] font-mono-tabular font-semibold text-[#475569]">
                 {balls.length} deliveries
               </span>
             </div>
@@ -435,7 +435,7 @@ export default function App() {
                     className={`py-2 px-2 rounded-[14px] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all ${
                       active
                         ? 'neu-soft text-[#0284C7]'
-                        : 'text-[#5A6B82] hover:text-[#14213D]'
+                        : 'text-[#475569] hover:text-[#0F172A]'
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5" />

@@ -81,7 +81,7 @@ export function AskAiTab({ matchId }) {
         <div className="flex items-center justify-between gap-2">
           <h2
             id="ask-ai-heading"
-            className="text-sm font-bold text-[#14213D] inline-flex items-center gap-1.5"
+            className="text-sm font-bold text-[#0F172A] inline-flex items-center gap-1.5"
           >
             <Sparkles className="w-4 h-4 text-[#0284C7]" />
             Ask the Match AI
@@ -91,7 +91,7 @@ export function AskAiTab({ matchId }) {
           </span>
         </div>
 
-        <p className="mt-1.5 text-xs text-[#5A6B82]">
+        <p className="mt-1.5 text-xs text-[#475569]">
           Answers strictly from stored match stats. Never hallucinates numbers; refuses unanswerable questions.
         </p>
 
@@ -106,7 +106,7 @@ export function AskAiTab({ matchId }) {
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="e.g. Who is the top scorer?"
-            className="flex-1 px-3.5 py-2.5 rounded-[14px] neu-inset text-xs text-[#14213D] placeholder-[#7C8EA6]"
+            className="flex-1 px-3.5 py-2.5 rounded-[14px] neu-inset text-xs text-[#0F172A] placeholder-[#64748B]"
           />
           <button
             type="button"
@@ -116,7 +116,7 @@ export function AskAiTab({ matchId }) {
             className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-all ${
               listening
                 ? 'bg-[#0284C7] text-white neu-soft animate-pulse'
-                : 'neu-soft text-[#0284C7] hover:text-[#14213D]'
+                : 'neu-soft text-[#0284C7] hover:text-[#0F172A]'
             }`}
           >
             {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
@@ -148,7 +148,7 @@ export function AskAiTab({ matchId }) {
                 setQuestion(q);
                 submitQuestion(q);
               }}
-              className="px-3 py-1.5 rounded-full neu-soft text-[11px] font-medium text-[#5A6B82] hover:text-[#0284C7] transition-colors"
+              className="px-3 py-1.5 rounded-full neu-soft text-[11px] font-medium text-[#475569] hover:text-[#0284C7] transition-colors"
             >
               {q}
             </button>
@@ -178,10 +178,10 @@ export function AskAiTab({ matchId }) {
           aria-live="polite"
           className="p-4 rounded-[20px] neu-raised space-y-2.5"
         >
-          <div className="px-3 py-1.5 rounded-[12px] neu-inset text-[11px] font-mono-tabular font-medium text-[#5A6B82]">
+          <div className="px-3 py-1.5 rounded-[12px] neu-inset text-[11px] font-mono-tabular font-medium text-[#475569]">
             Q: {askedQuestion}
           </div>
-          <p className="text-sm leading-relaxed text-[#14213D] font-medium">{answer}</p>
+          <p className="text-sm leading-relaxed text-[#0F172A] font-medium">{answer}</p>
         </section>
       )}
     </div>

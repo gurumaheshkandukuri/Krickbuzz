@@ -80,11 +80,11 @@ export function ChatTab({
   return (
     <div className="flex flex-col h-[540px] rounded-[20px] neu-raised overflow-hidden">
       <div className="px-4 py-3 flex items-center justify-between">
-        <h2 className="text-sm font-bold text-[#14213D] inline-flex items-center gap-1.5">
+        <h2 className="text-sm font-bold text-[#0F172A] inline-flex items-center gap-1.5">
           <MessageSquare className="w-4 h-4 text-[#0284C7]" />
           Live Match Room
         </h2>
-        <span className="px-2.5 py-0.5 rounded-full neu-inset text-[10px] font-mono-tabular font-semibold text-[#5A6B82]">
+        <span className="px-2.5 py-0.5 rounded-full neu-inset text-[10px] font-mono-tabular font-semibold text-[#475569]">
           AI MODERATED · 5 / 10S
         </span>
       </div>
@@ -92,7 +92,7 @@ export function ChatTab({
       {/* Messages */}
       <div className="flex-1 overflow-y-auto px-3.5 py-2 space-y-2.5" aria-label="Chat messages">
         {loading ? (
-          <div className="py-10 text-center text-xs text-[#5A6B82]" aria-busy="true">
+          <div className="py-10 text-center text-xs text-[#475569]" aria-busy="true">
             Connecting to stadium chat...
           </div>
         ) : error ? (
@@ -101,8 +101,8 @@ export function ChatTab({
           </div>
         ) : messages.length === 0 ? (
           <div className="py-12 text-center space-y-1">
-            <p className="text-xs font-bold text-[#14213D]">No messages yet</p>
-            <p className="text-[11px] text-[#5A6B82]">
+            <p className="text-xs font-bold text-[#0F172A]">No messages yet</p>
+            <p className="text-[11px] text-[#475569]">
               Be the first fan to drop a reaction!
             </p>
           </div>
@@ -119,17 +119,17 @@ export function ChatTab({
               </div>
               <div className="min-w-0 flex-1 px-3.5 py-2 rounded-[16px] neu-soft">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold text-[#14213D] truncate">
+                  <span className="text-[11px] font-bold text-[#0F172A] truncate">
                     {m.userName}
                   </span>
-                  <span className="text-[10px] font-mono-tabular text-[#7C8EA6] shrink-0">
+                  <span className="text-[10px] font-mono-tabular text-[#64748B] shrink-0">
                     {new Date(m.createdAt).toLocaleTimeString([], {
                       hour: '2-digit',
                       minute: '2-digit',
                     })}
                   </span>
                 </div>
-                <p className="mt-0.5 text-xs text-[#14213D] break-words leading-relaxed">
+                <p className="mt-0.5 text-xs text-[#0F172A] break-words leading-relaxed">
                   {m.text}
                 </p>
               </div>
@@ -161,7 +161,7 @@ export function ChatTab({
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={user ? 'Cheer for your team...' : 'Sign in to join chat...'}
-          className="flex-1 px-3.5 py-2.5 rounded-[14px] neu-inset text-xs text-[#14213D] placeholder-[#7C8EA6]"
+          className="flex-1 px-3.5 py-2.5 rounded-[14px] neu-inset text-xs text-[#0F172A] placeholder-[#64748B]"
         />
         <button
           type="submit"

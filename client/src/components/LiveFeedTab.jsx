@@ -32,9 +32,15 @@ function getOutcomeBadge(ball) {
       badgeCls: 'neu-soft text-[#D97706]',
     };
   }
+  if (ball.runs === 0 && ball.extras === 0) {
+    return {
+      label: '•',
+      badgeCls: 'neu-soft text-[#64748B] font-bold',
+    };
+  }
   return {
     label: String(ball.totalRuns ?? ball.runs ?? 0),
-    badgeCls: 'neu-soft text-[#14213D]',
+    badgeCls: 'neu-soft text-[#0F172A] font-bold',
   };
 }
 
@@ -132,17 +138,17 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
 
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs sm:text-sm font-bold text-[#14213D] truncate">
+                  <span className="text-xs sm:text-sm font-bold text-[#0F172A] truncate">
                     {ball.bowler} to {ball.batsman}
                   </span>
-                  <span className="px-2 py-0.5 rounded-full neu-inset text-[10px] font-mono-tabular font-medium text-[#5A6B82] shrink-0">
+                  <span className="px-2 py-0.5 rounded-full neu-inset text-[10px] font-mono-tabular font-semibold text-[#64748B] shrink-0">
                     #{ball.seq}
                   </span>
                 </div>
 
-                <p className="mt-1.5 text-xs sm:text-[13px] leading-relaxed text-[#5A6B82]">
+                <p className="mt-1.5 text-xs sm:text-[13px] leading-relaxed text-[#475569]">
                   {ball.commentary || (
-                    <span className="text-[#7C8EA6] italic">Generating AI commentary...</span>
+                    <span className="text-[#64748B] italic">Generating AI commentary...</span>
                   )}
                 </p>
               </div>

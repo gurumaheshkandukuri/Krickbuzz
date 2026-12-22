@@ -41,21 +41,21 @@ export function AuthModal({ isOpen, onClose, onAuthSuccess }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#14213D]/35 backdrop-blur-[2px] flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-[#0F172A]/35 backdrop-blur-[2px] flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
     >
       <div className="w-full max-w-sm neu-raised rounded-[22px] p-5">
         <div className="flex items-center justify-between pb-3">
-          <h2 id="auth-modal-title" className="text-sm font-bold text-[#14213D]">
+          <h2 id="auth-modal-title" className="text-sm font-bold text-[#0F172A]">
             {mode === 'login' ? 'Sign In to Krikbuzz' : 'Create Fan Account'}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close authentication modal"
-            className="p-1.5 rounded-full neu-soft text-[#5A6B82] hover:text-[#14213D]"
+            className="p-1.5 rounded-full neu-soft text-[#475569] hover:text-[#0F172A]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -71,7 +71,7 @@ export function AuthModal({ isOpen, onClose, onAuthSuccess }) {
             className={`py-2 text-xs font-bold rounded-[10px] transition-all ${
               mode === 'login'
                 ? 'neu-soft text-[#0284C7]'
-                : 'text-[#5A6B82] hover:text-[#14213D]'
+                : 'text-[#475569] hover:text-[#0F172A]'
             }`}
           >
             Log In
@@ -85,7 +85,7 @@ export function AuthModal({ isOpen, onClose, onAuthSuccess }) {
             className={`py-2 text-xs font-bold rounded-[10px] transition-all ${
               mode === 'signup'
                 ? 'neu-soft text-[#0284C7]'
-                : 'text-[#5A6B82] hover:text-[#14213D]'
+                : 'text-[#475569] hover:text-[#0F172A]'
             }`}
           >
             Sign Up
@@ -95,7 +95,7 @@ export function AuthModal({ isOpen, onClose, onAuthSuccess }) {
         <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
           {mode === 'signup' && (
             <div>
-              <label htmlFor="auth-name" className="block text-xs font-semibold text-[#5A6B82] mb-1.5">
+              <label htmlFor="auth-name" className="block text-xs font-semibold text-[#475569] mb-1.5">
                 Display Name
               </label>
               <input
@@ -105,13 +105,13 @@ export function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Virat Fan"
-                className="w-full px-3.5 py-2.5 rounded-[14px] neu-inset text-sm text-[#14213D] placeholder-[#7C8EA6]"
+                className="w-full px-3.5 py-2.5 rounded-[14px] neu-inset text-sm text-[#0F172A] placeholder-[#64748B]"
               />
             </div>
           )}
 
           <div>
-            <label htmlFor="auth-email" className="block text-xs font-semibold text-[#5A6B82] mb-1.5">
+            <label htmlFor="auth-email" className="block text-xs font-semibold text-[#475569] mb-1.5">
               Email
             </label>
             <input
@@ -121,12 +121,12 @@ export function AuthModal({ isOpen, onClose, onAuthSuccess }) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="fan@krikbuzz.live"
-              className="w-full px-3.5 py-2.5 rounded-[14px] neu-inset text-sm text-[#14213D] placeholder-[#7C8EA6]"
+              className="w-full px-3.5 py-2.5 rounded-[14px] neu-inset text-sm text-[#0F172A] placeholder-[#64748B]"
             />
           </div>
 
           <div>
-            <label htmlFor="auth-password" className="block text-xs font-semibold text-[#5A6B82] mb-1.5">
+            <label htmlFor="auth-password" className="block text-xs font-semibold text-[#475569] mb-1.5">
               Password
             </label>
             <input
@@ -137,7 +137,7 @@ export function AuthModal({ isOpen, onClose, onAuthSuccess }) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Min 6 characters"
-              className="w-full px-3.5 py-2.5 rounded-[14px] neu-inset text-sm text-[#14213D] placeholder-[#7C8EA6]"
+              className="w-full px-3.5 py-2.5 rounded-[14px] neu-inset text-sm text-[#0F172A] placeholder-[#64748B]"
             />
           </div>
 
