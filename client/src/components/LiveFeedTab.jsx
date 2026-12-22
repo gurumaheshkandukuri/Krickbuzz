@@ -22,7 +22,7 @@ function getOutcomeBadge(ball) {
   };
 }
 
-export function LiveFeedTab({ balls, loading, error, onRetry }) {
+export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) {
   if (loading) {
     return (
       <div className="space-y-2" aria-busy="true" aria-label="Loading live ball feed">
@@ -68,44 +68,62 @@ export function LiveFeedTab({ balls, loading, error, onRetry }) {
   const ordered = [...balls].sort((a, b) => b.seq - a.seq);
 
   return (
-    <ul className="space-y-2" aria-label="Ball by ball commentary feed">
-      {ordered.map((ball) => {
-        const badge = getOutcomeBadge(ball);
-        return (
-          <li
-            key={ball.seq}
-            className="p-3 rounded-lg bg-[#14171C] border border-[#262A33] flex items-start gap-3"
-          >
-            <div className="flex flex-col items-center gap-1 shrink-0 w-11">
-              <span
-                className={`w-9 h-9 rounded-md border flex items-center justify-center text-sm font-bold font-mono-tabular ${badge.cls}`}
-              >
-                {badge.label}
-              </span>
-              <span className="text-[11px] font-mono-tabular text-[#9CA3AF]">
-                {ball.over}.{ball.ballInOver}
-              </span>
-            </div>
+    <div className="space-y-2.5">
+      {inningsSummary && Array.isArray(inningsSummary.highlights) && (
+        <section
+          aria-label={`Innings ${inningsSummary.innings} AI Summary`}
+          className="p-3 rounded-lg bg-[#14171C] border border-[#262A33] space-y-1.5"
+        >
+          <div className="text-[11px] font-bold uppercase tracking-wider text-[#FFB300] font-mono-tabular">
+            Innings {inningsSummary.innings} Summary · 3 Highlights
+          </div>
+          <ul className="space-y-1 text-xs text-[#D1D5DB] list-disc pl-4">
+            {inningsSummary.highlights.map((h, i) => (
+              <li key={i}>{h}</li>
+            ))}
+          </ul>
+        </section>
+      )}
 
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-[#F3F4F6] truncate">
-                  {ball.bowler} to {ball.batsman}
+      <ul className="space-y-2" aria-label="Ball by ball commentary feed">
+        {ordered.map((ball) => {
+          const badge = getOutcomeBadge(ball);
+          return (
+            <li
+              key={ball.seq}
+              className="p-3 rounded-lg bg-[#14171C] border border-[#262A33] flex items-start gap-3"
+            >
+              <div className="flex flex-col items-center gap-1 shrink-0 w-11">
+                <span
+                  className={`w-9 h-9 rounded-md border flex items-center justify-center text-sm font-bold font-mono-tabular ${badge.cls}`}
+                >
+                  {badge.label}
                 </span>
-                <span className="text-[10px] font-mono-tabular text-[#6B7280] shrink-0">
-                  seq #{ball.seq}
+                <span className="text-[11px] font-mono-tabular text-[#9CA3AF]">
+                  {ball.over}.{ball.ballInOver}
                 </span>
               </div>
 
-              <p className="mt-1 text-xs leading-relaxed text-[#D1D5DB]">
-                {ball.commentary || (
-                  <span className="text-[#6B7280] italic">Generating AI commentary...</span>
-                )}
-              </p>
-            </div>
-          </li>
-        );
-      })}
-    </ul>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[#F3F4F6] truncate">
+                    {ball.bowler} to {ball.batsman}
+                  </span>
+                  <span className="text-[10px] font-mono-tabular text-[#6B7280] shrink-0">
+                    seq #{ball.seq}
+                  </span>
+                </div>
+
+                <p className="mt-1 text-xs leading-relaxed text-[#D1D5DB]">
+                  {ball.commentary || (
+                    <span className="text-[#6B7280] italic">Generating AI commentary...</span>
+                  )}
+                </p>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }

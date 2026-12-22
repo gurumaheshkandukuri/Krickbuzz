@@ -33,15 +33,15 @@ export function saveOfflineSnapshot(matchId, snapshot) {
  */
 export function useMatchSocket(
   matchId,
-  { initialSeq = 0, onBall, onCommentary, onChat, onLeaderboard }
+  { initialSeq = 0, onBall, onCommentary, onChat, onLeaderboard, onInningsSummary }
 ) {
   const [connectionState, setConnectionState] = useState('connecting');
   const [latencyMs, setLatencyMs] = useState(null);
   const [lastSeq, setLastSeq] = useState(initialSeq);
 
   const lastSeqRef = useRef(initialSeq);
-  const callbacksRef = useRef({ onBall, onCommentary, onChat, onLeaderboard });
-  callbacksRef.current = { onBall, onCommentary, onChat, onLeaderboard };
+  const callbacksRef = useRef({ onBall, onCommentary, onChat, onLeaderboard, onInningsSummary });
+  callbacksRef.current = { onBall, onCommentary, onChat, onLeaderboard, onInningsSummary };
 
   useEffect(() => {
     if (initialSeq > lastSeqRef.current) {
@@ -100,6 +100,8 @@ export function useMatchSocket(
             callbacksRef.current.onChat?.(msg);
           } else if (msg.type === 'leaderboard') {
             callbacksRef.current.onLeaderboard?.(msg);
+          } else if (msg.type === 'innings_summary') {
+            callbacksRef.current.onInningsSummary?.(msg);
           }
         } catch {
           // Ignore malformed WS payloads

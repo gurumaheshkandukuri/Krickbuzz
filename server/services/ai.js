@@ -241,9 +241,75 @@ async function answerMatchQuestion(match, balls, question) {
   };
 }
 
+function buildDeterministicInningsSummary(stats, innings) {
+  const s = stats.scoreboard;
+  const h1 = `Innings ${innings} closed at ${s.runs}/${s.wickets} in ${s.overs} overs (CRR ${s.runRate}).`;
+  const h2 = stats.topScorer
+    ? `${stats.topScorer.name} top-scored with ${stats.topScorer.runs} off ${stats.topScorer.balls} balls (${stats.fours} fours, ${stats.sixes} sixes in total).`
+    : `Boundary count stood at ${stats.fours} fours and ${stats.sixes} sixes.`;
+  const h3 = stats.topBowler
+    ? `${stats.topBowler.name} led the attack with ${stats.topBowler.wickets} wicket${stats.topBowler.wickets === 1 ? '' : 's'} for ${stats.topBowler.runsConceded} runs in ${stats.topBowler.overs} overs.`
+    : `Extras conceded in the innings: ${stats.totalExtras}.`;
+  return [h1, h2, h3];
+}
+
+async function generateInningsSummary(match, inningsBalls, innings) {
+  const stats = computeGroundedMatchStats(
+    { ...match, current_innings: innings },
+    inningsBalls
+  );
+
+  if (hasGroqKey()) {
+    const aiReply = await callGroq({
+      systemPrompt:
+        'You are a T20 cricket analyst. Given the innings stats JSON, return ONLY a JSON array of exactly 3 concise highlight strings (1 sentence each) grounded strictly in the provided numbers and names. Never invent stats.',
+      userPrompt: JSON.stringify(stats),
+      maxTokens: 200,
+      temperature: 0.2,
+      timeoutMs: 4000,
+    });
+
+    if (aiReply) {
+      try {
+        const parsed = JSON.parse(aiReply);
+        if (
+          Array.isArray(parsed) &&
+          parsed.length >= 3 &&
+          parsed.slice(0, 3).every((item) => typeof item === 'string' && item.trim())
+        ) {
+          return parsed.slice(0, 3).map((s) => s.trim());
+        }
+      } catch {
+        // Fall through to deterministic summary
+      }
+    }
+  }
+
+  return buildDeterministicInningsSummary(stats, innings);
+}
+
+function generateInningsSummaryAsync(match, inningsBalls, innings) {
+  setImmediate(async () => {
+    try {
+      const highlights = await generateInningsSummary(match, inningsBalls, innings);
+      broadcastMatchEvent(match.id, {
+        type: 'innings_summary',
+        matchId: match.id,
+        innings,
+        highlights,
+      });
+    } catch (err) {
+      console.error('[ai/innings_summary] Async error:', err.message);
+    }
+  });
+}
+
 module.exports = {
   generateBallCommentaryAsync,
   computeGroundedMatchStats,
   answerMatchQuestion,
   buildDeterministicCommentary,
+  buildDeterministicInningsSummary,
+  generateInningsSummary,
+  generateInningsSummaryAsync,
 };

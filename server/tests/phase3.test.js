@@ -12,6 +12,7 @@ const { signToken } = require('../middleware/auth');
 const { resetMemoryStore } = require('../services/matchStore');
 const { resetMemoryPredictions } = require('../services/predictionService');
 const { resetMemoryChat } = require('../routes/chat');
+const { generateInningsSummary } = require('../services/ai');
 
 let baseUrl;
 let wsBaseUrl;
@@ -204,4 +205,18 @@ test('Ask the Match: answers top scorer from stored data and refuses unanswerabl
   assert.equal(refuseRes.status, 200);
   const refuseBody = await refuseRes.json();
   assert.match(refuseBody.answer, /cannot answer|not contain/i);
+});
+
+test('G2: generateInningsSummary produces 3 grounded highlights from innings balls', async () => {
+  const sampleBalls = [
+    { seq: 1, innings: 1, over: 1, ballInOver: 1, isLegal: true, runs: 4, extras: 0, extraType: null, isWicket: false, batsman: 'R. Sharma', bowler: 'M. Starc' },
+    { seq: 2, innings: 1, over: 1, ballInOver: 2, isLegal: true, runs: 6, extras: 0, extraType: null, isWicket: false, batsman: 'R. Sharma', bowler: 'M. Starc' },
+    { seq: 3, innings: 1, over: 1, ballInOver: 3, isLegal: true, runs: 0, extras: 0, extraType: null, isWicket: true, wicketType: 'bowled', batsman: 'R. Sharma', bowler: 'M. Starc' },
+  ];
+  const highlights = await generateInningsSummary({ id: 'demo', title: 'IND vs AUS' }, sampleBalls, 1);
+  assert.equal(Array.isArray(highlights), true);
+  assert.equal(highlights.length, 3);
+  assert.ok(highlights[0].includes('10/1'), `Got: ${highlights[0]}`);
+  assert.ok(highlights[1].includes('R. Sharma'), `Got: ${highlights[1]}`);
+  assert.ok(highlights[2].includes('M. Starc'), `Got: ${highlights[2]}`);
 });

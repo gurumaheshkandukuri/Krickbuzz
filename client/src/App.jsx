@@ -63,6 +63,7 @@ export default function App() {
 
   const [flashEvent, setFlashEvent] = useState(null);
   const flashTimerRef = useRef(null);
+  const [inningsSummary, setInningsSummary] = useState(null);
   const [simulating, setSimulating] = useState(false);
   const [wicketAlertsEnabled, setWicketAlertsEnabled] = useState(false);
 
@@ -219,6 +220,11 @@ export default function App() {
         setLeaderboard(msg.leaderboard);
       }
     },
+    onInningsSummary: (msg) => {
+      if (Array.isArray(msg.highlights)) {
+        setInningsSummary({ innings: msg.innings, highlights: msg.highlights });
+      }
+    },
   });
 
   // Compute current over balls for the header dot strip
@@ -333,6 +339,7 @@ export default function App() {
             loading={feedLoading}
             error={feedError}
             onRetry={loadInitialData}
+            inningsSummary={inningsSummary}
           />
         )}
 

@@ -1,7 +1,7 @@
 const matchStore = require('./matchStore');
 const { computeScoreboard } = require('./scoreboard');
 const { broadcastBall } = require('../ws/hub');
-const { generateBallCommentaryAsync } = require('./ai');
+const { generateBallCommentaryAsync, generateInningsSummaryAsync } = require('./ai');
 const { scoreOverIfCompleted } = require('./predictionService');
 
 const BATSMEN_BY_INNINGS = {
@@ -141,6 +141,12 @@ async function simulateBall(matchId = 'demo', override = {}) {
 
   // Fire-and-forget async AI commentary
   generateBallCommentaryAsync(matchId, persistedBall);
+
+  // Fire-and-forget 3-highlight AI innings summary when an innings ends (G2)
+  if (updatedScoreboard.wickets >= 10 || updatedScoreboard.legalBalls >= maxLegalBalls) {
+    const completedInningsBalls = updatedBalls.filter((b) => b.innings === innings);
+    generateInningsSummaryAsync(match, completedInningsBalls, innings);
+  }
 
   // Auto-score predictions when the over completes
   await scoreOverIfCompleted(matchId, persistedBall);
