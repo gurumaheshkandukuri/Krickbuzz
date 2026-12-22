@@ -399,9 +399,9 @@ export default function App() {
         </div>
 
         {/* Desktop 2-Column Broadcast Dashboard */}
-        <div className="hidden lg:grid lg:grid-cols-12 lg:gap-4 lg:items-start">
-          {/* Left Column (~65%): Live Ball-by-Ball Commentary */}
-          <section className="lg:col-span-7 xl:col-span-8 space-y-2" aria-label="Live ball feed">
+        <div className="hidden lg:grid lg:grid-cols-[minmax(0,1fr)_370px] xl:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-5">
+          {/* Left Column: Live Ball-by-Ball Commentary */}
+          <section className="min-w-0 space-y-2" aria-label="Live ball feed">
             <div className="flex items-center justify-between px-1">
               <h1 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#64748B] inline-flex items-center gap-1.5">
                 <Activity className="w-3.5 h-3.5 text-[#059669]" />
@@ -420,9 +420,9 @@ export default function App() {
             />
           </section>
 
-          {/* Right Column (~35%): Docked Interactive Panel */}
+          {/* Right Column: Sticky Docked Interactive Panel */}
           <aside
-            className="lg:col-span-5 xl:col-span-4 sticky top-[172px] space-y-3"
+            className="min-w-0 lg:sticky lg:top-4 space-y-3"
             aria-label="Interactive match panel"
           >
             <div

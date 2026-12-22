@@ -75,10 +75,10 @@ export function BroadcastScoreboard({
   }, [balls, scoreboard.currentInnings, scoreboard.legalBalls, scoreboard.runRate]);
 
   return (
-    <header className="sticky top-0 z-30 bg-[#D8E2F0]/95 pt-2.5 pb-1.5 px-4">
+    <header className="sticky top-0 lg:static z-30 bg-[#D8E2F0]/95 pt-2 pb-1 px-4">
       <div className="max-w-6xl mx-auto neu-raised rounded-[18px] overflow-hidden">
         {/* Compact Royal-Navy Brand Bar */}
-        <div className="bg-[#0F2957] text-white px-4 h-11 flex items-center justify-between gap-2">
+        <div className="bg-[#0F2957] text-white px-4 h-10 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.08em] uppercase text-white">
               <Radio className="w-3.5 h-3.5 text-[#38BDF8]" />
@@ -166,7 +166,7 @@ export function BroadcastScoreboard({
         </div>
 
         {/* Scoreboard Body */}
-        <div className="neu-hero-body px-4 sm:px-5 py-3">
+        <div className="neu-hero-body px-4 sm:px-5 py-2.5">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
             <div>
               <div className="flex items-center gap-2 mb-1">
@@ -271,7 +271,7 @@ export function BroadcastScoreboard({
           </div>
 
           {/* Compact Match Context Strip */}
-          <div className="mt-2.5 pt-2 border-t border-[#0F172A]/[0.07] flex flex-wrap items-center gap-x-5 gap-y-1 text-[11px]">
+          <div className="mt-2 pt-1.5 border-t border-[#0F172A]/[0.07] flex flex-wrap items-center gap-x-5 gap-y-1 text-[11px]">
             <span className="text-[#64748B] font-semibold uppercase tracking-[0.06em] text-[10px]">
               Projected (20 ov):{' '}
               <strong className="font-mono-tabular text-xs text-[#0F172A]">

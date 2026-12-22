@@ -84,31 +84,31 @@ export function MiniScorecard({ balls, currentInnings }) {
     <section aria-label="Mini live scorecard" className="px-4 py-1.5">
       <div className="max-w-6xl mx-auto neu-raised rounded-[18px] overflow-hidden grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#0F172A]/[0.07]">
         {/* Batters Table */}
-        <div className="px-4 py-2.5">
+        <div className="px-4 py-2 overflow-x-auto min-w-0">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-[#0F172A]/[0.07] text-[10px] font-semibold uppercase tracking-[0.08em] text-[#64748B]">
-                <th className="py-1.5 pr-2">Batter</th>
-                <th className="py-1.5 px-1.5 text-right font-mono-tabular">R</th>
-                <th className="py-1.5 px-1.5 text-right font-mono-tabular">B</th>
-                <th className="py-1.5 px-1.5 text-right font-mono-tabular">4s</th>
-                <th className="py-1.5 px-1.5 text-right font-mono-tabular">6s</th>
-                <th className="py-1.5 pl-1.5 text-right font-mono-tabular">SR</th>
+                <th className="py-1 pr-2">Batter</th>
+                <th className="py-1 px-1.5 text-right font-mono-tabular">R</th>
+                <th className="py-1 px-1.5 text-right font-mono-tabular">B</th>
+                <th className="py-1 px-1.5 text-right font-mono-tabular">4s</th>
+                <th className="py-1 px-1.5 text-right font-mono-tabular">6s</th>
+                <th className="py-1 pl-1.5 text-right font-mono-tabular">SR</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#0F172A]/[0.07] text-xs">
               {topBatters.map((b) => (
                 <tr key={b.name} className="hover:bg-[#DCE6F5]/45 transition-colors">
-                  <td className="py-1.5 pr-2 font-semibold text-[#0F172A] truncate max-w-[140px]">
-                    <span className="inline-flex items-center gap-1.5">
+                  <td className="py-1.5 pr-2 font-semibold text-[#0F172A] truncate max-w-[130px]">
+                    <span className="inline-flex items-center gap-1.5 truncate max-w-full">
                       {b.onStrike && (
                         <span
                           className="w-1.5 h-1.5 rounded-full bg-[#059669] animate-live-dot shrink-0"
                           title="On strike"
                         />
                       )}
-                      {b.name}
-                      {b.onStrike && <span className="text-[#059669] font-bold">*</span>}
+                      <span className="truncate">{b.name}</span>
+                      {b.onStrike && <span className="text-[#059669] font-bold shrink-0">*</span>}
                     </span>
                   </td>
                   <td className="py-1.5 px-1.5 text-right font-mono-tabular font-bold text-[#0284C7]">
@@ -134,20 +134,20 @@ export function MiniScorecard({ balls, currentInnings }) {
 
         {/* Bowler Table */}
         {currentBowler && (
-          <div className="px-4 py-2.5">
+          <div className="px-4 py-2 overflow-x-auto min-w-0">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-[#0F172A]/[0.07] text-[10px] font-semibold uppercase tracking-[0.08em] text-[#64748B]">
-                  <th className="py-1.5 pr-2">Bowler</th>
-                  <th className="py-1.5 px-2 text-right font-mono-tabular">O</th>
-                  <th className="py-1.5 px-2 text-right font-mono-tabular">R</th>
-                  <th className="py-1.5 px-2 text-right font-mono-tabular">W</th>
-                  <th className="py-1.5 pl-2 text-right font-mono-tabular">ECON</th>
+                  <th className="py-1 pr-2">Bowler</th>
+                  <th className="py-1 px-2 text-right font-mono-tabular">O</th>
+                  <th className="py-1 px-2 text-right font-mono-tabular">R</th>
+                  <th className="py-1 px-2 text-right font-mono-tabular">W</th>
+                  <th className="py-1 pl-2 text-right font-mono-tabular">ECON</th>
                 </tr>
               </thead>
               <tbody className="text-xs">
                 <tr className="hover:bg-[#DCE6F5]/45 transition-colors">
-                  <td className="py-1.5 pr-2 font-semibold text-[#0F172A] truncate max-w-[140px]">
+                  <td className="py-1.5 pr-2 font-semibold text-[#0F172A] truncate max-w-[130px]">
                     {currentBowler.name}
                   </td>
                   <td className="py-1.5 px-2 text-right font-mono-tabular text-[#0F172A]">
