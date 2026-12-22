@@ -15,6 +15,7 @@ import {
 } from './hooks/useMatchSocket';
 import { BroadcastScoreboard } from './components/BroadcastScoreboard';
 import { MiniScorecard } from './components/MiniScorecard';
+import { IntroScrollHero } from './components/IntroScrollHero';
 import { AuthModal } from './components/AuthModal';
 import { LiveFeedTab } from './components/LiveFeedTab';
 import { PredictTab } from './components/PredictTab';
@@ -43,6 +44,7 @@ function loadStoredAuth() {
 }
 
 export default function App() {
+  const [showIntro, setShowIntro] = useState(true);
   const [mobileTab, setMobileTab] = useState('live');
   const [desktopTab, setDesktopTab] = useState('predict');
   const [auth, setAuth] = useState(loadStoredAuth);
@@ -328,6 +330,15 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-[#D8E2F0] text-[#0F172A] flex flex-col">
+      {showIntro && (
+        <IntroScrollHero
+          matchTitle={match?.title || 'IND vs AUS · T20I LIVE'}
+          onSkip={() => {
+            setShowIntro(false);
+            window.scrollTo({ top: 0, behavior: 'auto' });
+          }}
+        />
+      )}
       <BroadcastScoreboard
         match={match}
         scoreboard={scoreboard}
