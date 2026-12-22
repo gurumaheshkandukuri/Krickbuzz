@@ -1,9 +1,36 @@
+const crypto = require('crypto');
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const pool = require('../db/pool');
 const { signToken } = require('../middleware/auth');
 
 const router = express.Router();
+
+// In-memory fallback users when PostgreSQL is unavailable
+const memoryUsers = new Map();
+
+function ensureMemoryAdmin() {
+  const adminEmail = (process.env.ADMIN_EMAIL || 'admin@krikbuzz.live').trim().toLowerCase();
+  if (!memoryUsers.has(adminEmail)) {
+    const adminPassword = process.env.ADMIN_PASSWORD || 'Admin@12345';
+    const adminName = process.env.ADMIN_NAME || 'Match Admin';
+    memoryUsers.set(adminEmail, {
+      id: 'admin-memory-1',
+      email: adminEmail,
+      name: adminName,
+      role: 'admin',
+      password_hash: bcrypt.hashSync(adminPassword, 10),
+    });
+  }
+}
+
+function useDb() {
+  // Allow auth.test.js to stub pool.query when DATABASE_URL is unset
+  if (typeof pool.isDbAvailable === 'function') {
+    return pool.isDbAvailable();
+  }
+  return Boolean(process.env.DATABASE_URL);
+}
 
 router.post('/signup', async (req, res) => {
   try {
@@ -22,6 +49,22 @@ router.post('/signup', async (req, res) => {
     const normalizedEmail = email.trim().toLowerCase();
     const trimmedName = name.trim();
     const passwordHash = await bcrypt.hash(password, 10);
+
+    if (!useDb()) {
+      ensureMemoryAdmin();
+      if (memoryUsers.has(normalizedEmail)) {
+        return res.status(409).json({ error: 'Email already registered' });
+      }
+      const user = {
+        id: crypto.randomUUID(),
+        email: normalizedEmail,
+        name: trimmedName,
+        role: 'fan',
+      };
+      memoryUsers.set(normalizedEmail, { ...user, password_hash: passwordHash });
+      const token = signToken(user);
+      return res.status(201).json({ token, user });
+    }
 
     // Always force role = 'fan' on public signup
     const result = await pool.query(
@@ -53,14 +96,21 @@ router.post('/login', async (req, res) => {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-    const result = await pool.query(
-      `SELECT id, email, name, role, password_hash
-       FROM users
-       WHERE email = $1`,
-      [normalizedEmail]
-    );
+    let row = null;
 
-    const row = result.rows[0];
+    if (!useDb()) {
+      ensureMemoryAdmin();
+      row = memoryUsers.get(normalizedEmail) || null;
+    } else {
+      const result = await pool.query(
+        `SELECT id, email, name, role, password_hash
+         FROM users
+         WHERE email = $1`,
+        [normalizedEmail]
+      );
+      row = result.rows[0] || null;
+    }
+
     if (!row) {
       return res.status(401).json({ error: 'Invalid email or password' });
     }

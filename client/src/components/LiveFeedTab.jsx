@@ -25,8 +25,8 @@ function getOutcomeBadge(ball) {
 export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) {
   if (loading) {
     return (
-      <div className="space-y-2" aria-busy="true" aria-label="Loading live ball feed">
-        {[1, 2, 3, 4].map((n) => (
+      <div className="space-y-2.5" aria-busy="true" aria-label="Loading live ball feed">
+        {[1, 2, 3, 4, 5].map((n) => (
           <div
             key={n}
             className="h-20 rounded-lg bg-[#14171C] border border-[#262A33] animate-pulse"
@@ -40,13 +40,13 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
     return (
       <div
         role="alert"
-        className="p-4 rounded-lg bg-[#14171C] border border-[#FF3B30] text-center space-y-2"
+        className="p-5 rounded-lg bg-[#14171C] border border-[#FF3B30] text-center space-y-2.5"
       >
-        <p className="text-xs text-[#FF3B30]">{error}</p>
+        <p className="text-xs font-medium text-[#FF3B30]">{error}</p>
         <button
           type="button"
           onClick={onRetry}
-          className="px-3 py-1.5 rounded bg-[#0B0D10] border border-[#262A33] text-xs text-[#F3F4F6] hover:border-[#00E676]"
+          className="px-3.5 py-1.5 rounded-md bg-[#0B0D10] border border-[#262A33] text-xs font-medium text-[#F3F4F6] hover:bg-[#1B1F27] hover:border-[#00E676]"
         >
           Retry
         </button>
@@ -56,8 +56,8 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
 
   if (balls.length === 0) {
     return (
-      <div className="p-6 rounded-lg bg-[#14171C] border border-[#262A33] text-center">
-        <p className="text-sm font-medium text-[#F3F4F6]">Match feed is standing by</p>
+      <div className="p-8 rounded-lg bg-[#14171C] border border-[#262A33] text-center">
+        <p className="text-sm font-semibold text-[#F3F4F6]">Match feed is standing by</p>
         <p className="mt-1 text-xs text-[#9CA3AF]">
           Waiting for the next delivery from the live simulator...
         </p>
@@ -72,7 +72,7 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
       {inningsSummary && Array.isArray(inningsSummary.highlights) && (
         <section
           aria-label={`Innings ${inningsSummary.innings} AI Summary`}
-          className="p-3 rounded-lg bg-[#14171C] border border-[#262A33] space-y-1.5"
+          className="p-3.5 rounded-lg bg-[#14171C] border border-[#262A33] space-y-2"
         >
           <div className="text-[11px] font-bold uppercase tracking-wider text-[#FFB300] font-mono-tabular">
             Innings {inningsSummary.innings} Summary · 3 Highlights
@@ -91,11 +91,11 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
           return (
             <li
               key={ball.seq}
-              className="p-3 rounded-lg bg-[#14171C] border border-[#262A33] flex items-start gap-3"
+              className="p-3.5 rounded-lg bg-[#14171C] border border-[#262A33] hover:bg-[#1B1F27] transition-colors flex items-start gap-3.5"
             >
-              <div className="flex flex-col items-center gap-1 shrink-0 w-11">
+              <div className="flex flex-col items-center gap-1 shrink-0 w-12">
                 <span
-                  className={`w-9 h-9 rounded-md border flex items-center justify-center text-sm font-bold font-mono-tabular ${badge.cls}`}
+                  className={`w-10 h-10 rounded-md border flex items-center justify-center text-sm font-bold font-mono-tabular ${badge.cls}`}
                 >
                   {badge.label}
                 </span>
@@ -106,15 +106,15 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
 
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[#F3F4F6] truncate">
+                  <span className="text-xs sm:text-sm font-semibold text-[#F3F4F6] truncate">
                     {ball.bowler} to {ball.batsman}
                   </span>
-                  <span className="text-[10px] font-mono-tabular text-[#6B7280] shrink-0">
+                  <span className="text-[11px] font-mono-tabular text-[#6B7280] shrink-0">
                     seq #{ball.seq}
                   </span>
                 </div>
 
-                <p className="mt-1 text-xs leading-relaxed text-[#D1D5DB]">
+                <p className="mt-1 text-xs sm:text-[13px] leading-relaxed text-[#D1D5DB]">
                   {ball.commentary || (
                     <span className="text-[#6B7280] italic">Generating AI commentary...</span>
                   )}

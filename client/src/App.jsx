@@ -41,7 +41,8 @@ function loadStoredAuth() {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState('live');
+  const [mobileTab, setMobileTab] = useState('live');
+  const [desktopTab, setDesktopTab] = useState('predict');
   const [auth, setAuth] = useState(loadStoredAuth);
   const [authModalOpen, setAuthModalOpen] = useState(false);
 
@@ -172,7 +173,6 @@ export default function App() {
     refreshChat();
   }, [loadInitialData, refreshLeaderboard, refreshChat]);
 
-  // Persist offline scorecard snapshot whenever scoreboard or balls update
   useEffect(() => {
     saveOfflineSnapshot(MATCH_ID, {
       match,
@@ -188,7 +188,6 @@ export default function App() {
     onBall: (msg) => {
       setBalls((prev) => {
         if (prev.some((b) => b.seq === msg.seq)) return prev;
-        // Handle match loop reset cleanly if innings resets to 1 and seq jumps after 20 overs
         if (
           prev.length > 0 &&
           prev[prev.length - 1].innings === 2 &&
@@ -227,7 +226,6 @@ export default function App() {
     },
   });
 
-  // Compute current over balls for the header dot strip
   const currentOverBalls = useMemo(() => {
     const inningsBalls = balls.filter((b) => b.innings === scoreboard.currentInnings);
     if (inningsBalls.length === 0) return [];
@@ -274,12 +272,56 @@ export default function App() {
     }
   }
 
-  const tabs = [
+  const mobileTabs = [
     { id: 'live', label: 'Live', icon: Activity },
     { id: 'predict', label: 'Predict', icon: Trophy },
     { id: 'chat', label: 'Chat', icon: MessageSquare },
     { id: 'ask', label: 'Ask AI', icon: Sparkles },
   ];
+
+  const desktopTabs = [
+    { id: 'predict', label: 'Predict', icon: Trophy },
+    { id: 'chat', label: 'Chat', icon: MessageSquare },
+    { id: 'ask', label: 'Ask AI', icon: Sparkles },
+  ];
+
+  const renderInteractivePanel = (tabId) => {
+    if (tabId === 'predict') {
+      return (
+        <PredictTab
+          matchId={MATCH_ID}
+          scoreboard={scoreboard}
+          balls={balls}
+          leaderboard={leaderboard}
+          leaderboardLoading={leaderboardLoading}
+          leaderboardError={leaderboardError}
+          user={auth.user}
+          token={auth.token}
+          onOpenAuth={() => setAuthModalOpen(true)}
+          onRefreshLeaderboard={refreshLeaderboard}
+        />
+      );
+    }
+    if (tabId === 'chat') {
+      return (
+        <ChatTab
+          matchId={MATCH_ID}
+          messages={chatMessages}
+          loading={chatLoading}
+          error={chatError}
+          user={auth.user}
+          token={auth.token}
+          onOpenAuth={() => setAuthModalOpen(true)}
+          onLocalMessage={(msg) =>
+            setChatMessages((prev) =>
+              prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]
+            )
+          }
+        />
+      );
+    }
+    return <AskAiTab matchId={MATCH_ID} />;
+  };
 
   return (
     <div className="min-h-screen bg-[#0B0D10] text-[#F3F4F6] flex flex-col">
@@ -301,22 +343,22 @@ export default function App() {
         isOffline={isOffline}
       />
 
-      {/* Tab Navigation */}
+      {/* Mobile-only Tab Navigation */}
       <nav
         aria-label="Match sections"
-        className="bg-[#0B0D10] border-b border-[#262A33] sticky top-[132px] z-20"
+        className="lg:hidden bg-[#0B0D10] border-b border-[#262A33] sticky top-[148px] z-20"
       >
-        <div role="tablist" className="max-w-md mx-auto px-3 grid grid-cols-4 gap-1 py-1.5">
-          {tabs.map((tab) => {
+        <div role="tablist" className="px-4 grid grid-cols-4 gap-1 py-1.5">
+          {mobileTabs.map((tab) => {
             const Icon = tab.icon;
-            const active = activeTab === tab.id;
+            const active = mobileTab === tab.id;
             return (
               <button
                 key={tab.id}
                 role="tab"
                 type="button"
                 aria-selected={active}
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => setMobileTab(tab.id)}
                 className={`py-2 px-2 rounded-md text-xs font-medium inline-flex items-center justify-center gap-1.5 border transition-colors ${
                   active
                     ? 'bg-[#14171C] border-[#00E676] text-[#00E676]'
@@ -331,51 +373,81 @@ export default function App() {
         </div>
       </nav>
 
-      {/* Main Content */}
-      <main className="flex-1 max-w-md w-full mx-auto px-3 py-3">
-        {activeTab === 'live' && (
-          <LiveFeedTab
-            balls={balls}
-            loading={feedLoading}
-            error={feedError}
-            onRetry={loadInitialData}
-            inningsSummary={inningsSummary}
-          />
-        )}
+      {/* Main Content: Single column on mobile, 65/35 2-column Broadcast Grid on Desktop */}
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-4">
+        {/* Mobile View */}
+        <div className="lg:hidden">
+          {mobileTab === 'live' ? (
+            <LiveFeedTab
+              balls={balls}
+              loading={feedLoading}
+              error={feedError}
+              onRetry={loadInitialData}
+              inningsSummary={inningsSummary}
+            />
+          ) : (
+            renderInteractivePanel(mobileTab)
+          )}
+        </div>
 
-        {activeTab === 'predict' && (
-          <PredictTab
-            matchId={MATCH_ID}
-            scoreboard={scoreboard}
-            balls={balls}
-            leaderboard={leaderboard}
-            leaderboardLoading={leaderboardLoading}
-            leaderboardError={leaderboardError}
-            user={auth.user}
-            token={auth.token}
-            onOpenAuth={() => setAuthModalOpen(true)}
-            onRefreshLeaderboard={refreshLeaderboard}
-          />
-        )}
+        {/* Desktop 2-Column Broadcast Dashboard */}
+        <div className="hidden lg:grid lg:grid-cols-12 lg:gap-5 lg:items-start">
+          {/* Left Column (~65%): Live Ball-by-Ball Commentary */}
+          <section className="lg:col-span-7 xl:col-span-8 space-y-3" aria-label="Live ball feed">
+            <div className="flex items-center justify-between px-1">
+              <h1 className="text-xs font-bold uppercase tracking-wider text-[#9CA3AF] inline-flex items-center gap-1.5">
+                <Activity className="w-3.5 h-3.5 text-[#00E676]" />
+                Ball-by-Ball Commentary
+              </h1>
+              <span className="text-[11px] font-mono-tabular text-[#6B7280]">
+                {balls.length} deliveries recorded
+              </span>
+            </div>
+            <LiveFeedTab
+              balls={balls}
+              loading={feedLoading}
+              error={feedError}
+              onRetry={loadInitialData}
+              inningsSummary={inningsSummary}
+            />
+          </section>
 
-        {activeTab === 'chat' && (
-          <ChatTab
-            matchId={MATCH_ID}
-            messages={chatMessages}
-            loading={chatLoading}
-            error={chatError}
-            user={auth.user}
-            token={auth.token}
-            onOpenAuth={() => setAuthModalOpen(true)}
-            onLocalMessage={(msg) =>
-              setChatMessages((prev) =>
-                prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]
-              )
-            }
-          />
-        )}
+          {/* Right Column (~35%): Docked Interactive Panel */}
+          <aside
+            className="lg:col-span-5 xl:col-span-4 sticky top-[132px] space-y-3"
+            aria-label="Interactive match panel"
+          >
+            <div
+              role="tablist"
+              aria-label="Interactive features"
+              className="grid grid-cols-3 gap-1.5 p-1 bg-[#14171C] border border-[#262A33] rounded-lg"
+            >
+              {desktopTabs.map((tab) => {
+                const Icon = tab.icon;
+                const active = desktopTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    role="tab"
+                    type="button"
+                    aria-selected={active}
+                    onClick={() => setDesktopTab(tab.id)}
+                    className={`py-2 px-2 rounded-md text-xs font-medium inline-flex items-center justify-center gap-1.5 border transition-colors ${
+                      active
+                        ? 'bg-[#0B0D10] border-[#00E676] text-[#00E676]'
+                        : 'bg-transparent border-transparent text-[#9CA3AF] hover:bg-[#1B1F27] hover:text-[#F3F4F6]'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
 
-        {activeTab === 'ask' && <AskAiTab matchId={MATCH_ID} />}
+            {renderInteractivePanel(desktopTab)}
+          </aside>
+        </div>
       </main>
 
       <AuthModal

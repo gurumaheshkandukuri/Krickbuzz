@@ -22,7 +22,9 @@ const memoryBalls = new Map([['demo', []]]);
 const memoryLastSeq = new Map([['demo', 0]]);
 
 function useDatabase() {
-  return Boolean(process.env.DATABASE_URL);
+  return typeof pool.isDbAvailable === 'function'
+    ? pool.isDbAvailable()
+    : Boolean(process.env.DATABASE_URL);
 }
 
 function normalizeBall(row) {
