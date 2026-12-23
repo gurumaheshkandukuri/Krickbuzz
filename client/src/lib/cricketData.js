@@ -140,6 +140,34 @@ export function computeInningsScorecard(balls = [], innings = 1) {
   };
 }
 
+export function computeWinProb({
+  currentInnings,
+  runs,
+  wickets,
+  legalBalls,
+  inn1Total = 0,
+  totalOvers = 20,
+}) {
+  const crr = legalBalls > 0 ? (runs * 6) / legalBalls : 8.0;
+  let indProb = 50;
+  if (currentInnings === 1) {
+    const projected = crr * totalOvers;
+    const wicketPenalty = wickets * 2.5;
+    indProb = Math.round(Math.min(82, Math.max(18, 50 + (projected - 165) * 0.45 - wicketPenalty)));
+  } else {
+    const target = inn1Total + 1;
+    const runsNeeded = Math.max(0, target - runs);
+    const ballsLeft = Math.max(1, totalOvers * 6 - legalBalls);
+    const rrr = (runsNeeded * 6) / ballsLeft;
+    const wicketsInHand = 10 - wickets;
+    const ausProb = Math.round(
+      Math.min(92, Math.max(8, 50 + (crr - rrr) * 5 + (wicketsInHand - 5) * 3))
+    );
+    indProb = 100 - ausProb;
+  }
+  return { ind: indProb, aus: 100 - indProb };
+}
+
 export function computeChartsData(balls = [], currentInnings = 1, totalOvers = 20) {
   const buildInningsSeries = (inn) => {
     const innBalls = balls.filter((b) => b.innings === inn);
@@ -186,24 +214,15 @@ export function computeChartsData(balls = [], currentInnings = 1, totalOvers = 2
     activeSeries.length > 0 ? activeSeries[activeSeries.length - 1].cumulativeRuns : 0;
   const activeWickets = activeBalls.filter((b) => b.isWicket).length;
   const activeLegal = activeBalls.filter((b) => b.isLegal).length;
-  const crr = activeLegal > 0 ? (activeRuns * 6) / activeLegal : 8.0;
 
-  let indProb = 50;
-  if (currentInnings === 1) {
-    const projected = crr * totalOvers;
-    const wicketPenalty = activeWickets * 2.5;
-    indProb = Math.round(Math.min(82, Math.max(18, 50 + (projected - 165) * 0.45 - wicketPenalty)));
-  } else {
-    const target = inn1Total + 1;
-    const runsNeeded = Math.max(0, target - activeRuns);
-    const ballsLeft = Math.max(1, totalOvers * 6 - activeLegal);
-    const rrr = (runsNeeded * 6) / ballsLeft;
-    const wicketsInHand = 10 - activeWickets;
-    const ausProb = Math.round(
-      Math.min(92, Math.max(8, 50 + (crr - rrr) * 5 + (wicketsInHand - 5) * 3))
-    );
-    indProb = 100 - ausProb;
-  }
+  const winProbability = computeWinProb({
+    currentInnings,
+    runs: activeRuns,
+    wickets: activeWickets,
+    legalBalls: activeLegal,
+    inn1Total,
+    totalOvers,
+  });
 
   return {
     inn1Series,
@@ -214,10 +233,7 @@ export function computeChartsData(balls = [], currentInnings = 1, totalOvers = 2
       runs: partnershipRuns,
       balls: partnershipLegal,
     },
-    winProbability: {
-      ind: indProb,
-      aus: 100 - indProb,
-    },
+    winProbability,
   };
 }
 
@@ -326,4 +342,155 @@ export function computeKeyMoments(balls = [], currentInnings = 1) {
   }
 
   return moments.slice(-6).reverse();
+}
+
+export function computeReplaySnapshot(balls = [], currentInnings = 1, endIndex = null) {
+  const innBalls = balls
+    .filter((b) => b.innings === currentInnings)
+    .sort((a, b) => a.seq - b.seq);
+
+  if (innBalls.length === 0) {
+    return null;
+  }
+
+  const maxIdx = innBalls.length - 1;
+  const clampedIdx =
+    endIndex === null || endIndex === undefined
+      ? maxIdx
+      : Math.max(0, Math.min(maxIdx, Number(endIndex)));
+
+  const slicedBalls = innBalls.slice(0, clampedIdx + 1);
+  const latestBall = slicedBalls[slicedBalls.length - 1];
+
+  let runs = 0;
+  let wickets = 0;
+  let legalBalls = 0;
+  const batMap = new Map();
+  const bowlMap = new Map();
+
+  for (const b of slicedBalls) {
+    runs += b.totalRuns ?? (b.runs || 0) + (b.extras || 0);
+    if (b.isWicket) wickets += 1;
+    if (b.isLegal) legalBalls += 1;
+
+    const bat = batMap.get(b.batsman) || { name: b.batsman, runs: 0, balls: 0, out: false };
+    bat.runs += b.runs || 0;
+    if (b.isLegal || b.extraType === 'noball') bat.balls += 1;
+    if (b.isWicket && (!b.dismissedPlayer || b.dismissedPlayer === b.batsman)) {
+      bat.out = true;
+    }
+    batMap.set(b.batsman, bat);
+
+    const bowl = bowlMap.get(b.bowler) || { name: b.bowler, legalBalls: 0, runs: 0, wickets: 0 };
+    bowl.runs += (b.runs || 0) + (b.extras || 0);
+    if (b.isLegal) bowl.legalBalls += 1;
+    if (b.isWicket && b.wicketType !== 'run out') bowl.wickets += 1;
+    bowlMap.set(b.bowler, bowl);
+  }
+
+  const activeBatters = Array.from(batMap.values())
+    .filter((bt) => !bt.out || bt.name === latestBall.batsman)
+    .sort((a, b) => (a.name === latestBall.batsman ? -1 : b.runs - a.runs))
+    .slice(0, 2);
+
+  const bowlerObj = bowlMap.get(latestBall.bowler) || null;
+  const currentBowler = bowlerObj
+    ? {
+        name: bowlerObj.name,
+        overs: `${Math.floor(bowlerObj.legalBalls / 6)}.${bowlerObj.legalBalls % 6}`,
+        runs: bowlerObj.runs,
+        wickets: bowlerObj.wickets,
+      }
+    : null;
+
+  return {
+    totalCount: innBalls.length,
+    index: clampedIdx,
+    isLive: clampedIdx === maxIdx,
+    runs,
+    wickets,
+    legalBalls,
+    overs: `${Math.floor(legalBalls / 6)}.${legalBalls % 6}`,
+    crr: legalBalls > 0 ? ((runs * 6) / legalBalls).toFixed(2) : '0.00',
+    latestBall,
+    activeBatters,
+    currentBowler,
+    slicedBalls,
+  };
+}
+
+export function computeWhatIfScenario(
+  scoreboard,
+  balls = [],
+  currentInnings = 1,
+  totalOvers = 20,
+  scenarioId = null
+) {
+  const inn1Total = balls
+    .filter((b) => b.innings === 1)
+    .reduce((s, b) => s + (b.totalRuns ?? (b.runs || 0) + (b.extras || 0)), 0);
+
+  const baseRuns = Number(scoreboard?.runs || 0);
+  const baseWickets = Number(scoreboard?.wickets || 0);
+  const baseLegal = Number(scoreboard?.legalBalls || 0);
+  const maxBalls = totalOvers * 6;
+
+  const baseCrr = baseLegal > 0 ? (baseRuns * 6) / baseLegal : 0;
+  const baseProj = baseLegal > 0 ? Math.round(baseCrr * totalOvers) : 0;
+  const baseProb = computeWinProb({
+    currentInnings,
+    runs: baseRuns,
+    wickets: baseWickets,
+    legalBalls: baseLegal,
+    inn1Total,
+    totalOvers,
+  });
+
+  let simRuns = baseRuns;
+  let simWickets = baseWickets;
+  let simLegal = baseLegal;
+
+  if (scenarioId === 'plus15') {
+    simRuns += 15;
+    simLegal = Math.min(maxBalls, simLegal + 6);
+  } else if (scenarioId === 'wicket') {
+    simWickets = Math.min(10, simWickets + 1);
+    simLegal = Math.min(maxBalls, simLegal + 1);
+  } else if (scenarioId === 'maiden') {
+    simLegal = Math.min(maxBalls, simLegal + 6);
+  }
+
+  const simCrr = simLegal > 0 ? (simRuns * 6) / simLegal : 0;
+  const simProj = simLegal > 0 ? Math.round(simCrr * totalOvers) : 0;
+  const simProb = computeWinProb({
+    currentInnings,
+    runs: simRuns,
+    wickets: simWickets,
+    legalBalls: simLegal,
+    inn1Total,
+    totalOvers,
+  });
+
+  return {
+    actual: {
+      runs: baseRuns,
+      wickets: baseWickets,
+      overs: `${Math.floor(baseLegal / 6)}.${baseLegal % 6}`,
+      crr: baseCrr.toFixed(2),
+      projected20: baseProj,
+      indProb: baseProb.ind,
+      ausProb: baseProb.aus,
+    },
+    simulated: {
+      runs: simRuns,
+      wickets: simWickets,
+      overs: `${Math.floor(simLegal / 6)}.${simLegal % 6}`,
+      crr: simCrr.toFixed(2),
+      projected20: simProj,
+      indProb: simProb.ind,
+      ausProb: simProb.aus,
+      indDelta: simProb.ind - baseProb.ind,
+      ausDelta: simProb.aus - baseProb.aus,
+    },
+  };
 }

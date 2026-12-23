@@ -1,13 +1,26 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
+import { History, Radio, RotateCcw, Sliders } from 'lucide-react';
 import {
   computeChartsData,
   computeKeyMoments,
   computePhaseBreakdown,
   computeProjectedBands,
+  computeReplaySnapshot,
+  computeWhatIfScenario,
 } from '../lib/cricketData';
+import { PitchMapCard } from './PitchMapCard';
+
+const WHAT_IF_SCENARIOS = [
+  { id: 'plus15', label: '+15 runs in next over' },
+  { id: 'wicket', label: 'Wicket next ball' },
+  { id: 'maiden', label: 'Dot-ball maiden over' },
+];
 
 export function ChartsTab({ balls, scoreboard, currentInnings = 1, totalOvers = 20 }) {
+  const [replayIndex, setReplayIndex] = useState(null);
+  const [whatIfId, setWhatIfId] = useState(null);
+
   const charts = useMemo(
     () => computeChartsData(balls, currentInnings, totalOvers),
     [balls, currentInnings, totalOvers]
@@ -23,6 +36,14 @@ export function ChartsTab({ balls, scoreboard, currentInnings = 1, totalOvers = 
   const keyMoments = useMemo(
     () => computeKeyMoments(balls, currentInnings),
     [balls, currentInnings]
+  );
+  const replay = useMemo(
+    () => computeReplaySnapshot(balls, currentInnings, replayIndex),
+    [balls, currentInnings, replayIndex]
+  );
+  const whatIf = useMemo(
+    () => computeWhatIfScenario(scoreboard, balls, currentInnings, totalOvers, whatIfId),
+    [scoreboard, balls, currentInnings, totalOvers, whatIfId]
   );
 
   const maxOverRuns = Math.max(
@@ -72,6 +93,246 @@ export function ChartsTab({ balls, scoreboard, currentInnings = 1, totalOvers = 
             transition={{ duration: 0.45, ease: 'easeOut' }}
             className="h-full bg-[#D97706]"
           />
+        </div>
+      </section>
+
+      {/* Interactive Match Replay Scrubber */}
+      {replay && (
+        <section
+          className="neu-raised rounded-[18px] overflow-hidden"
+          aria-label="Interactive match replay scrubber"
+        >
+          <div className="px-4 py-2.5 bg-[#DFEAFA] border-b border-[#0F172A]/[0.07] flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <History className="w-3.5 h-3.5 text-[#1D4ED8]" />
+              <h2 className="text-xs font-bold uppercase tracking-[0.08em] text-[#0F172A]">
+                Replay Match
+              </h2>
+              <span className="text-[10px] font-mono-tabular font-semibold text-[#475569]">
+                Ball {replay.index + 1} / {replay.totalCount}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setReplayIndex(null)}
+              className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.06em] inline-flex items-center gap-1.5 transition-colors ${
+                replay.isLive
+                  ? 'bg-[#E2F3EC] text-[#059669]'
+                  : 'bg-[#1D4ED8] text-white neu-soft hover:bg-[#2563EB]'
+              }`}
+            >
+              <Radio className="w-3 h-3" />
+              <span>Jump to Live ●</span>
+            </button>
+          </div>
+
+          <div className="p-4 space-y-3">
+            {/* Neumorphic Range Slider */}
+            <div className="px-3 py-2 rounded-[14px] neu-inset flex items-center gap-3">
+              <span className="text-[10px] font-mono-tabular font-bold text-[#64748B] shrink-0">
+                #1
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={Math.max(0, replay.totalCount - 1)}
+                value={replay.index}
+                onChange={(e) => {
+                  const val = Number(e.target.value);
+                  setReplayIndex(val >= replay.totalCount - 1 ? null : val);
+                }}
+                aria-label="Scrub match delivery timeline"
+                className="w-full accent-[#1D4ED8] cursor-pointer h-2 rounded-lg"
+              />
+              <span className="text-[10px] font-mono-tabular font-bold text-[#059669] shrink-0">
+                LIVE
+              </span>
+            </div>
+
+            {/* Snapshot Readout */}
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="p-2 rounded-[12px] neu-inset">
+                <div className="text-[9px] font-bold uppercase tracking-[0.08em] text-[#64748B]">
+                  Score
+                </div>
+                <div className="mt-0.5 text-sm font-mono-tabular font-extrabold text-[#0F172A]">
+                  {replay.runs}/<span className="text-[#E11D48]">{replay.wickets}</span>
+                </div>
+              </div>
+              <div className="p-2 rounded-[12px] neu-inset">
+                <div className="text-[9px] font-bold uppercase tracking-[0.08em] text-[#64748B]">
+                  Overs
+                </div>
+                <div className="mt-0.5 text-sm font-mono-tabular font-extrabold text-[#0284C7]">
+                  {replay.overs}
+                </div>
+              </div>
+              <div className="p-2 rounded-[12px] neu-inset">
+                <div className="text-[9px] font-bold uppercase tracking-[0.08em] text-[#64748B]">
+                  CRR
+                </div>
+                <div className="mt-0.5 text-sm font-mono-tabular font-extrabold text-[#059669]">
+                  {replay.crr}
+                </div>
+              </div>
+            </div>
+
+            {/* Active Batters & Bowler at Scrubbed Delivery */}
+            <div className="px-3 py-2.5 rounded-[14px] neu-soft text-xs space-y-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-bold text-[#0F172A]">
+                  {replay.latestBall.over}.{replay.latestBall.ballInOver} ·{' '}
+                  {replay.latestBall.bowler} to {replay.latestBall.batsman}
+                </span>
+                <span className="px-2 py-0.5 rounded-full neu-inset text-[10px] font-mono-tabular font-bold text-[#1D4ED8]">
+                  {replay.latestBall.isWicket
+                    ? 'WICKET'
+                    : `${replay.latestBall.totalRuns ?? replay.latestBall.runs} run${
+                        (replay.latestBall.totalRuns ?? replay.latestBall.runs) === 1 ? '' : 's'
+                      }`}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#475569] font-mono-tabular">
+                <span>
+                  Bat:{' '}
+                  {replay.activeBatters
+                    .map((b) => `${b.name} ${b.runs}(${b.balls})`)
+                    .join(' · ')}
+                </span>
+                {replay.currentBowler && (
+                  <span>
+                    Bowl: {replay.currentBowler.name} {replay.currentBowler.wickets}/
+                    {replay.currentBowler.runs} ({replay.currentBowler.overs})
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* 2D Pitch Map Dot Trail up to Scrubbed Ball */}
+            <PitchMapCard balls={replay.slicedBalls} currentInnings={currentInnings} />
+          </div>
+        </section>
+      )}
+
+      {/* What If? Scenario Sandbox */}
+      <section
+        className="neu-raised rounded-[18px] overflow-hidden"
+        aria-label="What If cricket scenario simulator"
+      >
+        <div className="px-4 py-2.5 bg-[#FEF3DC]/80 border-b border-[#0F172A]/[0.07] flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Sliders className="w-3.5 h-3.5 text-[#B45309]" />
+            <h2 className="text-xs font-bold uppercase tracking-[0.08em] text-[#0F172A]">
+              What If? Sandbox
+            </h2>
+          </div>
+          <span className="px-2 py-0.5 rounded-full bg-[#FCE8EC] text-[#E11D48] text-[9px] font-mono-tabular font-bold uppercase tracking-[0.06em]">
+            SIMULATED — does not affect live match
+          </span>
+        </div>
+
+        <div className="p-4 space-y-3">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {WHAT_IF_SCENARIOS.map((sc) => {
+              const active = whatIfId === sc.id;
+              return (
+                <button
+                  key={sc.id}
+                  type="button"
+                  onClick={() => setWhatIfId(active ? null : sc.id)}
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-colors active:scale-[0.98] ${
+                    active
+                      ? 'bg-[#1D4ED8] text-white neu-soft'
+                      : 'neu-soft text-[#475569] hover:text-[#0F172A]'
+                  }`}
+                >
+                  {sc.label}
+                </button>
+              );
+            })}
+            {whatIfId && (
+              <button
+                type="button"
+                onClick={() => setWhatIfId(null)}
+                className="px-2.5 py-1.5 rounded-full neu-inset text-[11px] font-bold text-[#64748B] hover:text-[#0F172A] inline-flex items-center gap-1"
+              >
+                <RotateCcw className="w-3 h-3" />
+                Reset
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {/* Actual */}
+            <div className="p-3 rounded-[14px] neu-inset space-y-1.5">
+              <div className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#64748B]">
+                Actual Live
+              </div>
+              <div className="flex items-center justify-between text-xs font-mono-tabular">
+                <span className="text-[#475569]">Projected (20 ov)</span>
+                <span className="font-bold text-[#0F172A]">{whatIf.actual.projected20}</span>
+              </div>
+              <div className="flex items-center justify-between text-xs font-mono-tabular">
+                <span className="text-[#475569]">CRR</span>
+                <span className="font-bold text-[#059669]">{whatIf.actual.crr}</span>
+              </div>
+              <div className="flex items-center justify-between text-xs font-mono-tabular">
+                <span className="text-[#475569]">Win Prob</span>
+                <span className="font-bold text-[#1D4ED8]">
+                  IND {whatIf.actual.indProb}% · AUS {whatIf.actual.ausProb}%
+                </span>
+              </div>
+            </div>
+
+            {/* Simulated */}
+            <div className="p-3 rounded-[14px] neu-soft bg-[#DFEAFA]/60 space-y-1.5">
+              <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.08em] text-[#1D4ED8]">
+                <span>Simulated Outcome</span>
+                <span className="font-mono-tabular">
+                  {whatIf.simulated.runs}/{whatIf.simulated.wickets} ({whatIf.simulated.overs})
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-xs font-mono-tabular">
+                <span className="text-[#475569]">Projected (20 ov)</span>
+                <span className="font-bold text-[#0F172A]">
+                  {whatIf.simulated.projected20}{' '}
+                  {whatIfId && (
+                    <span
+                      className={
+                        whatIf.simulated.projected20 >= whatIf.actual.projected20
+                          ? 'text-[#059669]'
+                          : 'text-[#E11D48]'
+                      }
+                    >
+                      ({whatIf.simulated.projected20 >= whatIf.actual.projected20 ? '+' : ''}
+                      {whatIf.simulated.projected20 - whatIf.actual.projected20})
+                    </span>
+                  )}
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-xs font-mono-tabular">
+                <span className="text-[#475569]">CRR</span>
+                <span className="font-bold text-[#059669]">{whatIf.simulated.crr}</span>
+              </div>
+              <div className="flex items-center justify-between text-xs font-mono-tabular">
+                <span className="text-[#475569]">Win Prob Delta</span>
+                <span className="font-bold text-[#0F172A]">
+                  IND {whatIf.simulated.indProb}%{' '}
+                  {whatIfId && whatIf.simulated.indDelta !== 0 && (
+                    <span
+                      className={
+                        whatIf.simulated.indDelta > 0 ? 'text-[#059669]' : 'text-[#E11D48]'
+                      }
+                    >
+                      ({whatIf.simulated.indDelta > 0 ? '+' : ''}
+                      {whatIf.simulated.indDelta}%)
+                    </span>
+                  )}
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
