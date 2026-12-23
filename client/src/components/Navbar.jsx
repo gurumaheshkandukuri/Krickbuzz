@@ -219,21 +219,23 @@ export function Navbar({
             </div>
 
             {/* Wicket Alerts Toggle */}
-            <SquashToggle
-              checked={wicketAlertsEnabled}
-              onToggle={onToggleWicketAlerts}
-              label="Alerts"
-              aria-label={wicketAlertsEnabled ? 'Disable wicket alerts' : 'Enable wicket alerts'}
-              title={wicketAlertsEnabled ? 'Wicket alerts ON' : 'Wicket alerts OFF'}
-              className="bg-[#1B3A70] text-white/95 hover:bg-[#234888] hidden sm:inline-flex"
-              icon={
-                wicketAlertsEnabled ? (
-                  <Bell className="w-3.5 h-3.5 text-[#34D399]" />
-                ) : (
-                  <BellOff className="w-3.5 h-3.5 text-white/75" />
-                )
-              }
-            />
+            <div className="hidden sm:inline-flex">
+              <SquashToggle
+                checked={wicketAlertsEnabled}
+                onToggle={onToggleWicketAlerts}
+                label="Alerts"
+                aria-label={wicketAlertsEnabled ? 'Disable wicket alerts' : 'Enable wicket alerts'}
+                title={wicketAlertsEnabled ? 'Wicket alerts ON' : 'Wicket alerts OFF'}
+                className="bg-[#1B3A70] text-white/95 hover:bg-[#234888]"
+                icon={
+                  wicketAlertsEnabled ? (
+                    <Bell className="w-3.5 h-3.5 text-[#34D399]" />
+                  ) : (
+                    <BellOff className="w-3.5 h-3.5 text-white/75" />
+                  )
+                }
+              />
+            </div>
             <button
               type="button"
               onClick={onToggleWicketAlerts}
