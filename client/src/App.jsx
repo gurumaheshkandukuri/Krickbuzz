@@ -1,6 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
-import { Activity, MessageCircleQuestion, MessageSquare, Trophy } from 'lucide-react';
+import {
+  Activity,
+  BarChart3,
+  ClipboardList,
+  MessageCircleQuestion,
+  MessageSquare,
+  Trophy,
+  Users,
+} from 'lucide-react';
 import {
   getBalls,
   getChatMessages,
@@ -18,6 +26,9 @@ import { MiniScorecard } from './components/MiniScorecard';
 import { IntroScrollHero } from './components/IntroScrollHero';
 import { AuthModal } from './components/AuthModal';
 import { LiveFeedTab } from './components/LiveFeedTab';
+import { ScorecardTab } from './components/ScorecardTab';
+import { ChartsTab } from './components/ChartsTab';
+import { InfoTab } from './components/InfoTab';
 import { PredictTab } from './components/PredictTab';
 import { ChatTab } from './components/ChatTab';
 import { AskAiTab } from './components/AskAiTab';
@@ -45,6 +56,7 @@ function loadStoredAuth() {
 
 export default function App() {
   const [showIntro, setShowIntro] = useState(true);
+  const [mainViewTab, setMainViewTab] = useState('live');
   const [mobileTab, setMobileTab] = useState('live');
   const [desktopTab, setDesktopTab] = useState('predict');
   const [auth, setAuth] = useState(loadStoredAuth);
@@ -276,8 +288,18 @@ export default function App() {
     }
   }
 
+  const viewTabs = [
+    { id: 'live', label: 'Live', icon: Activity },
+    { id: 'scorecard', label: 'Scorecard', icon: ClipboardList },
+    { id: 'charts', label: 'Overs & Charts', icon: BarChart3 },
+    { id: 'info', label: 'Squads & Info', icon: Users },
+  ];
+
   const mobileTabs = [
     { id: 'live', label: 'Live', icon: Activity },
+    { id: 'scorecard', label: 'Scorecard', icon: ClipboardList },
+    { id: 'charts', label: 'Charts', icon: BarChart3 },
+    { id: 'info', label: 'Squads', icon: Users },
     { id: 'predict', label: 'Predict', icon: Trophy },
     { id: 'chat', label: 'Chat', icon: MessageSquare },
     { id: 'ask', label: 'Ask AI', icon: MessageCircleQuestion },
@@ -288,6 +310,33 @@ export default function App() {
     { id: 'chat', label: 'Chat', icon: MessageSquare },
     { id: 'ask', label: 'Ask AI', icon: MessageCircleQuestion },
   ];
+
+  const renderMainView = (viewId) => {
+    if (viewId === 'scorecard') {
+      return <ScorecardTab balls={balls} currentInnings={scoreboard.currentInnings} />;
+    }
+    if (viewId === 'charts') {
+      return (
+        <ChartsTab
+          balls={balls}
+          currentInnings={scoreboard.currentInnings}
+          totalOvers={match?.total_overs || 20}
+        />
+      );
+    }
+    if (viewId === 'info') {
+      return <InfoTab match={match} />;
+    }
+    return (
+      <LiveFeedTab
+        balls={balls}
+        loading={feedLoading}
+        error={feedError}
+        onRetry={loadInitialData}
+        inningsSummary={inningsSummary}
+      />
+    );
+  };
 
   const renderInteractivePanel = (tabId) => {
     if (tabId === 'predict') {
@@ -368,9 +417,12 @@ export default function App() {
         loading={feedLoading}
       />
 
-      {/* Mobile-only Inset Trough Tab Navigation */}
+      {/* Mobile-only Scrollable Inset Trough Tab Navigation */}
       <nav aria-label="Match sections" className="lg:hidden px-4 pt-2 pb-1">
-        <div role="tablist" className="grid grid-cols-4 gap-1.5 p-1.5 neu-inset rounded-[16px]">
+        <div
+          role="tablist"
+          className="flex items-center gap-1 p-1.5 neu-inset rounded-[16px] overflow-x-auto"
+        >
           {mobileTabs.map((tab) => {
             const Icon = tab.icon;
             const active = mobileTab === tab.id;
@@ -381,7 +433,7 @@ export default function App() {
                 type="button"
                 aria-selected={active}
                 onClick={() => setMobileTab(tab.id)}
-                className={`relative py-2 px-2 rounded-[12px] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors active:scale-[0.98] ${
+                className={`relative py-2 px-3 rounded-[12px] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors active:scale-[0.98] shrink-0 ${
                   active ? 'text-white' : 'text-[#475569] hover:text-[#0F172A]'
                 }`}
               >
@@ -400,43 +452,69 @@ export default function App() {
         </div>
       </nav>
 
-      {/* Main Content: Single column on mobile, 65/35 2-column Broadcast Grid on Desktop */}
+      {/* Main Content: Single column on mobile, locked 2-column Broadcast Grid on Desktop */}
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-3">
         {/* Mobile View */}
         <div className="lg:hidden">
-          {mobileTab === 'live' ? (
-            <LiveFeedTab
-              balls={balls}
-              loading={feedLoading}
-              error={feedError}
-              onRetry={loadInitialData}
-              inningsSummary={inningsSummary}
-            />
-          ) : (
-            renderInteractivePanel(mobileTab)
-          )}
+          {viewTabs.some((v) => v.id === mobileTab)
+            ? renderMainView(mobileTab)
+            : renderInteractivePanel(mobileTab)}
         </div>
 
         {/* Desktop 2-Column Broadcast Dashboard */}
         <div className="hidden lg:grid lg:grid-cols-[minmax(0,1fr)_370px] xl:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-5">
-          {/* Left Column: Live Ball-by-Ball Commentary */}
-          <section className="min-w-0 space-y-2" aria-label="Live ball feed">
-            <div className="flex items-center justify-between px-1">
-              <h1 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#64748B] inline-flex items-center gap-1.5">
-                <Activity className="w-3.5 h-3.5 text-[#059669]" />
-                Ball-by-Ball Commentary
-              </h1>
-              <span className="text-[10px] font-mono-tabular font-semibold uppercase tracking-[0.08em] text-[#64748B]">
+          {/* Left Column: Secondary View Switcher + Active Match Centre View */}
+          <section className="min-w-0 space-y-3" aria-label="Match centre views">
+            <div className="flex items-center justify-between gap-3">
+              <div
+                role="tablist"
+                aria-label="Match centre tabs"
+                className="inline-flex items-center gap-1 p-1 neu-inset rounded-[14px]"
+              >
+                {viewTabs.map((tab) => {
+                  const Icon = tab.icon;
+                  const active = mainViewTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      role="tab"
+                      type="button"
+                      aria-selected={active}
+                      onClick={() => setMainViewTab(tab.id)}
+                      className={`relative py-1.5 px-3 rounded-[10px] text-xs font-bold inline-flex items-center gap-1.5 transition-colors active:scale-[0.98] ${
+                        active ? 'text-white' : 'text-[#475569] hover:text-[#0F172A]'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="activeViewTab"
+                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                          className="absolute inset-0 rounded-[10px] neu-soft bg-[#1D4ED8]"
+                        />
+                      )}
+                      <Icon className="relative z-10 w-3.5 h-3.5" />
+                      <span className="relative z-10">{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <span className="text-[10px] font-mono-tabular font-semibold uppercase tracking-[0.08em] text-[#64748B] shrink-0">
                 {balls.length} deliveries
               </span>
             </div>
-            <LiveFeedTab
-              balls={balls}
-              loading={feedLoading}
-              error={feedError}
-              onRetry={loadInitialData}
-              inningsSummary={inningsSummary}
-            />
+
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={mainViewTab}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.16, ease: 'easeOut' }}
+              >
+                {renderMainView(mainViewTab)}
+              </motion.div>
+            </AnimatePresence>
           </section>
 
           {/* Right Column: Sticky Docked Interactive Panel */}
