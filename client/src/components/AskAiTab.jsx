@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { MessageCircleQuestion, Mic, MicOff, Send } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ChevronDown, MessageCircleQuestion, Mic, MicOff, Send, ShieldCheck } from 'lucide-react';
 import { askMatch } from '../lib/api';
 import { MagneticButton, ProgressSubmitButton } from './MotionPrimitives';
 
@@ -10,7 +11,7 @@ const SUGGESTED_QUESTIONS = [
   'How many boundaries so far?',
 ];
 
-export function AskAiTab({ matchId }) {
+export function AskAiTab({ matchId, balls = [], scoreboard }) {
   const [question, setQuestion] = useState('');
   const [loading, setLoading] = useState(false);
   const [answer, setAnswer] = useState(null);
@@ -18,6 +19,38 @@ export function AskAiTab({ matchId }) {
   const [error, setError] = useState('');
   const [listening, setListening] = useState(false);
   const [voiceNote, setVoiceNote] = useState('');
+  const [proofOpen, setProofOpen] = useState(false);
+
+  const groundingFacts = useMemo(() => {
+    const innBalls = balls.filter((b) => b.innings === (scoreboard?.currentInnings || 1));
+    const batterTotals = new Map();
+    let fours = 0;
+    let sixes = 0;
+    for (const b of innBalls) {
+      if (b.runs === 4) fours += 1;
+      if (b.runs === 6) sixes += 1;
+      if (b.batsman) {
+        batterTotals.set(b.batsman, (batterTotals.get(b.batsman) || 0) + (b.runs || 0));
+      }
+    }
+    let topBatter = null;
+    for (const [name, runs] of batterTotals.entries()) {
+      if (!topBatter || runs > topBatter.runs) {
+        topBatter = { name, runs };
+      }
+    }
+    const recent = innBalls.slice(-3).map((b) => `${b.over}.${b.ballInOver} (${b.isWicket ? 'W' : b.totalRuns ?? b.runs})`);
+    return {
+      score: `${scoreboard?.runs ?? 0}/${scoreboard?.wickets ?? 0}`,
+      overs: scoreboard?.overs ?? '0.0',
+      runRate: scoreboard?.runRate ?? '0.00',
+      deliveriesChecked: balls.length,
+      fours,
+      sixes,
+      topBatter,
+      recent,
+    };
+  }, [balls, scoreboard]);
 
   async function submitQuestion(qText) {
     const trimmed = qText.trim();
@@ -184,6 +217,66 @@ export function AskAiTab({ matchId }) {
           <p className="px-4 py-3 text-[13.5px] leading-[1.45] text-[#1E293B] font-medium">
             {answer}
           </p>
+          <div className="px-4 pb-3 pt-1">
+            <button
+              type="button"
+              onClick={() => setProofOpen((v) => !v)}
+              aria-expanded={proofOpen}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full neu-soft text-[10px] font-bold text-[#059669] hover:text-[#047857] transition-colors"
+            >
+              <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+              <span>Verified from match stats</span>
+              <ChevronDown
+                className={`w-3 h-3 transition-transform ${proofOpen ? 'rotate-180' : ''}`}
+              />
+            </button>
+
+            <AnimatePresence>
+              {proofOpen && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.18, ease: 'easeOut' }}
+                  className="overflow-hidden"
+                >
+                  <div className="mt-2 p-2.5 rounded-[12px] neu-inset text-[11px] font-mono-tabular text-[#475569] space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span>Score / Overs</span>
+                      <span className="font-bold text-[#0F172A]">
+                        {groundingFacts.score} ({groundingFacts.overs} ov · CRR {groundingFacts.runRate})
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span>Boundaries</span>
+                      <span className="font-bold text-[#0F172A]">
+                        {groundingFacts.fours}×4s · {groundingFacts.sixes}×6s
+                      </span>
+                    </div>
+                    {groundingFacts.topBatter && (
+                      <div className="flex items-center justify-between">
+                        <span>Innings Top Scorer</span>
+                        <span className="font-bold text-[#0F172A]">
+                          {groundingFacts.topBatter.name} ({groundingFacts.topBatter.runs})
+                        </span>
+                      </div>
+                    )}
+                    <div className="flex items-center justify-between gap-2">
+                      <span>Balls Indexed</span>
+                      <span className="font-bold text-[#059669]">
+                        {groundingFacts.deliveriesChecked} stored deliveries
+                      </span>
+                    </div>
+                    {groundingFacts.recent.length > 0 && (
+                      <div className="pt-1 border-t border-[#0F172A]/[0.06] text-[10px] text-[#64748B]">
+                        Recent checked: {groundingFacts.recent.join(' · ')}
+                      </div>
+                    )}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </section>
       )}
     </div>

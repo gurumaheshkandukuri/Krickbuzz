@@ -42,10 +42,20 @@ export function useMatchSocket(
   const [connectionState, setConnectionState] = useState('connecting');
   const [latencyMs, setLatencyMs] = useState(null);
   const [lastSeq, setLastSeq] = useState(initialSeq);
+  const [heldSeq, setHeldSeq] = useState(null);
+  const [caughtUpNotice, setCaughtUpNotice] = useState(null);
 
   const lastSeqRef = useRef(initialSeq);
   const callbacksRef = useRef({ onBall, onCommentary, onChat, onLeaderboard, onInningsSummary });
   callbacksRef.current = { onBall, onCommentary, onChat, onLeaderboard, onInningsSummary };
+
+  const wsRef = useRef(null);
+  const connectFnRef = useRef(null);
+  const simOfflineRef = useRef(false);
+  const simTimerRef = useRef(null);
+  const simBaseSeqRef = useRef(null);
+  const caughtUpCountRef = useRef(0);
+  const noticeTimerRef = useRef(null);
 
   useEffect(() => {
     if (initialSeq > lastSeqRef.current) {
@@ -61,14 +71,15 @@ export function useMatchSocket(
     let attempt = 0;
 
     function connect() {
-      if (disposed) return;
+      if (disposed || simOfflineRef.current) return;
 
       const since = lastSeqRef.current || 0;
       const url = getWsEndpoint(matchId, since);
       const connectStartedAt = performance.now();
 
-      setConnectionState(attempt === 0 ? 'connecting' : 'reconnecting');
+      setConnectionState(attempt === 0 && simBaseSeqRef.current === null ? 'connecting' : 'reconnecting');
       ws = new WebSocket(url);
+      wsRef.current = ws;
 
       ws.onopen = () => {
         if (disposed) return;
@@ -76,6 +87,27 @@ export function useMatchSocket(
         const rtt = Math.max(1, Math.round(performance.now() - connectStartedAt));
         setLatencyMs(rtt);
         setConnectionState('live');
+        setHeldSeq(null);
+
+        if (simBaseSeqRef.current !== null) {
+          const base = simBaseSeqRef.current;
+          // Give replay burst ~900ms to land, then announce catch-up count
+          if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+          noticeTimerRef.current = setTimeout(() => {
+            const count = caughtUpCountRef.current;
+            setCaughtUpNotice({
+              count,
+              fromSeq: base,
+              toSeq: lastSeqRef.current,
+              timestamp: Date.now(),
+            });
+            simBaseSeqRef.current = null;
+            caughtUpCountRef.current = 0;
+            noticeTimerRef.current = setTimeout(() => {
+              setCaughtUpNotice(null);
+            }, 4200);
+          }, 900);
+        }
       };
 
       ws.onmessage = (event) => {
@@ -88,6 +120,9 @@ export function useMatchSocket(
               return; // Deduplicate on reconnect
             }
             if (typeof msg.seq === 'number') {
+              if (simBaseSeqRef.current !== null && msg.seq > simBaseSeqRef.current) {
+                caughtUpCountRef.current += 1;
+              }
               lastSeqRef.current = msg.seq;
               setLastSeq(msg.seq);
             }
@@ -114,6 +149,10 @@ export function useMatchSocket(
 
       ws.onclose = () => {
         if (disposed) return;
+        if (simOfflineRef.current) {
+          setConnectionState('simulated-offline');
+          return;
+        }
         attempt += 1;
         setConnectionState('reconnecting');
         const delay = Math.min(4000, 600 * attempt);
@@ -125,18 +164,50 @@ export function useMatchSocket(
       };
     }
 
+    connectFnRef.current = connect;
     connect();
 
     return () => {
       disposed = true;
       if (reconnectTimer) clearTimeout(reconnectTimer);
+      if (simTimerRef.current) clearTimeout(simTimerRef.current);
+      if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
       if (ws) ws.close();
     };
   }, [matchId]);
+
+  function simulateReconnect() {
+    if (simOfflineRef.current) return;
+    const currentSeq = lastSeqRef.current || 0;
+    simOfflineRef.current = true;
+    simBaseSeqRef.current = currentSeq;
+    caughtUpCountRef.current = 0;
+    setCaughtUpNotice(null);
+    setHeldSeq(currentSeq);
+    setConnectionState('simulated-offline');
+
+    if (wsRef.current) {
+      try {
+        wsRef.current.close();
+      } catch {
+        // Ignore close errors
+      }
+    }
+
+    if (simTimerRef.current) clearTimeout(simTimerRef.current);
+    simTimerRef.current = setTimeout(() => {
+      simOfflineRef.current = false;
+      connectFnRef.current?.();
+    }, 3200);
+  }
 
   return {
     connectionState,
     latencyMs,
     lastSeq,
+    heldSeq,
+    caughtUpNotice,
+    dismissCaughtUpNotice: () => setCaughtUpNotice(null),
+    simulateReconnect,
   };
 }

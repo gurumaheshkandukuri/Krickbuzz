@@ -158,7 +158,14 @@ export function ChartsTab({ balls, scoreboard, currentInnings = 1, totalOvers = 
           </div>
         </section>
 
-        <section className="neu-raised rounded-[18px] overflow-hidden" aria-label="Key moments">
+        <motion.section
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.28, ease: 'easeOut' }}
+          className="neu-raised rounded-[18px] overflow-hidden"
+          aria-label="Key moments"
+        >
           <div className="px-4 py-2 border-b border-[#0F172A]/[0.07]">
             <h2 className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#64748B]">
               Key Moments
@@ -191,11 +198,18 @@ export function ChartsTab({ balls, scoreboard, currentInnings = 1, totalOvers = 
               ))}
             </ul>
           )}
-        </section>
+        </motion.section>
       </div>
 
       {/* Manhattan Chart (Runs per Over) */}
-      <section className="neu-raised rounded-[18px] p-4" aria-label="Manhattan chart">
+      <motion.section
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.28, ease: 'easeOut' }}
+        className="neu-raised rounded-[18px] p-4"
+        aria-label="Manhattan chart"
+      >
         <div className="flex items-center justify-between mb-2">
           <h2 className="text-xs font-bold uppercase tracking-[0.08em] text-[#0F172A]">
             Manhattan · Runs / Over
@@ -243,10 +257,17 @@ export function ChartsTab({ balls, scoreboard, currentInnings = 1, totalOvers = 
             </svg>
           </div>
         )}
-      </section>
+      </motion.section>
 
       {/* Worm Chart (Cumulative Runs) */}
-      <section className="neu-raised rounded-[18px] p-4" aria-label="Worm chart">
+      <motion.section
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.28, ease: 'easeOut' }}
+        className="neu-raised rounded-[18px] p-4"
+        aria-label="Worm chart"
+      >
         <div className="flex items-center justify-between mb-2">
           <h2 className="text-xs font-bold uppercase tracking-[0.08em] text-[#0F172A]">
             Worm · Cumulative Progression
@@ -280,7 +301,7 @@ export function ChartsTab({ balls, scoreboard, currentInnings = 1, totalOvers = 
             />
           )}
         </svg>
-      </section>
+      </motion.section>
     </div>
   );
 }

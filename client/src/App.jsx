@@ -3,6 +3,7 @@ import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import {
   Activity,
   BarChart3,
+  CheckCircle2,
   ClipboardList,
   MessageCircleQuestion,
   MessageSquare,
@@ -21,8 +22,10 @@ import {
   saveOfflineSnapshot,
   useMatchSocket,
 } from './hooks/useMatchSocket';
+import { Navbar } from './components/Navbar';
 import { BroadcastScoreboard } from './components/BroadcastScoreboard';
 import { MiniScorecard } from './components/MiniScorecard';
+import { PitchMapCard } from './components/PitchMapCard';
 import { IntroScrollHero } from './components/IntroScrollHero';
 import { AuthModal } from './components/AuthModal';
 import { LiveFeedTab } from './components/LiveFeedTab';
@@ -199,7 +202,15 @@ export default function App() {
 
   const initialSeq = balls.length > 0 ? balls[balls.length - 1].seq : 0;
 
-  const { connectionState, latencyMs, lastSeq } = useMatchSocket(MATCH_ID, {
+  const {
+    connectionState,
+    latencyMs,
+    lastSeq,
+    heldSeq,
+    caughtUpNotice,
+    dismissCaughtUpNotice,
+    simulateReconnect,
+  } = useMatchSocket(MATCH_ID, {
     initialSeq,
     onBall: (msg) => {
       setBalls((prev) => {
@@ -329,13 +340,16 @@ export default function App() {
       return <InfoTab match={match} />;
     }
     return (
-      <LiveFeedTab
-        balls={balls}
-        loading={feedLoading}
-        error={feedError}
-        onRetry={loadInitialData}
-        inningsSummary={inningsSummary}
-      />
+      <div className="space-y-3">
+        <LiveFeedTab
+          balls={balls}
+          loading={feedLoading}
+          error={feedError}
+          onRetry={loadInitialData}
+          inningsSummary={inningsSummary}
+        />
+        <PitchMapCard balls={balls} currentInnings={scoreboard.currentInnings} />
+      </div>
     );
   };
 
@@ -374,7 +388,7 @@ export default function App() {
         />
       );
     }
-    return <AskAiTab matchId={MATCH_ID} />;
+    return <AskAiTab matchId={MATCH_ID} balls={balls} scoreboard={scoreboard} />;
   };
 
   return (
@@ -389,6 +403,69 @@ export default function App() {
           }}
         />
       )}
+
+      <Navbar
+        match={match}
+        activeView={mainViewTab}
+        onSelectView={(viewId) => {
+          setMainViewTab(viewId);
+          setMobileTab(viewId);
+        }}
+        connectionState={connectionState}
+        latencyMs={latencyMs}
+        lastSeq={lastSeq}
+        heldSeq={heldSeq}
+        isOffline={isOffline}
+        onSimulateReconnect={simulateReconnect}
+        wicketAlertsEnabled={wicketAlertsEnabled}
+        onToggleWicketAlerts={handleToggleWicketAlerts}
+        user={auth.user}
+        onOpenAuth={() => setAuthModalOpen(true)}
+        onLogout={handleLogout}
+        onSimulateBall={handleSimulateBall}
+        onReplayIntro={() => {
+          setShowIntro(true);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        simulating={simulating}
+      />
+
+      {/* Reconnect Replay Catch-Up Toast */}
+      <AnimatePresence>
+        {caughtUpNotice && (
+          <motion.div
+            role="status"
+            aria-live="polite"
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+            className="fixed top-16 right-4 z-50 max-w-xs rounded-[14px] neu-raised bg-[#059669] text-white px-3.5 py-2.5 shadow-lg flex items-center gap-2.5"
+          >
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-white" />
+            <div className="text-xs leading-snug">
+              <div className="font-bold">
+                {caughtUpNotice.count > 0
+                  ? `Caught up ${caughtUpNotice.count} missed ${
+                      caughtUpNotice.count === 1 ? 'delivery' : 'deliveries'
+                    }`
+                  : 'Reconnected cleanly · up to date'}
+              </div>
+              <div className="text-[10px] font-mono-tabular opacity-90">
+                Replayed from seq #{caughtUpNotice.fromSeq} → #{caughtUpNotice.toSeq}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={dismissCaughtUpNotice}
+              aria-label="Dismiss reconnect notice"
+              className="ml-1 text-white/80 hover:text-white text-xs font-bold"
+            >
+              ×
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Slim Fixtures / Series Ticker Strip */}
       <div className="bg-[#D8E2F0] px-4 pt-2">
@@ -411,22 +488,7 @@ export default function App() {
         scoreboard={scoreboard}
         balls={balls}
         currentOverBalls={currentOverBalls}
-        connectionState={connectionState}
-        latencyMs={latencyMs}
-        lastSeq={lastSeq}
         flashEvent={flashEvent}
-        user={auth.user}
-        onOpenAuth={() => setAuthModalOpen(true)}
-        onLogout={handleLogout}
-        onSimulateBall={handleSimulateBall}
-        onReplayIntro={() => {
-          setShowIntro(true);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-        simulating={simulating}
-        wicketAlertsEnabled={wicketAlertsEnabled}
-        onToggleWicketAlerts={handleToggleWicketAlerts}
-        isOffline={isOffline}
       />
 
       <MiniScorecard
@@ -537,7 +599,7 @@ export default function App() {
 
           {/* Right Column: Sticky Docked Interactive Panel */}
           <aside
-            className="min-w-0 lg:sticky lg:top-4 space-y-3"
+            className="min-w-0 lg:sticky lg:top-[72px] space-y-3"
             aria-label="Interactive match panel"
           >
             <div

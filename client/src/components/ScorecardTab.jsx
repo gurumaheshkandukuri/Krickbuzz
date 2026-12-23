@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import { computeInningsScorecard } from '../lib/cricketData';
 
 export function ScorecardTab({ balls, currentInnings = 1 }) {
@@ -126,7 +127,14 @@ export function ScorecardTab({ balls, currentInnings = 1 }) {
 
       {/* Fall of Wickets */}
       {sc.fallOfWickets.length > 0 && (
-        <section className="neu-raised rounded-[18px] px-4 py-3" aria-label="Fall of wickets">
+        <motion.section
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.28, ease: 'easeOut' }}
+          className="neu-raised rounded-[18px] px-4 py-3"
+          aria-label="Fall of wickets"
+        >
           <h3 className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#64748B] mb-2">
             Fall of Wickets
           </h3>
@@ -140,11 +148,18 @@ export function ScorecardTab({ balls, currentInnings = 1 }) {
               </span>
             ))}
           </div>
-        </section>
+        </motion.section>
       )}
 
       {/* Bowling Table */}
-      <section className="neu-raised rounded-[18px] overflow-hidden" aria-label="Bowling scorecard">
+      <motion.section
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.28, ease: 'easeOut' }}
+        className="neu-raised rounded-[18px] overflow-hidden"
+        aria-label="Bowling scorecard"
+      >
         <div className="px-4 py-2.5 border-b border-[#0F172A]/[0.07]">
           <h2 className="text-xs font-bold uppercase tracking-[0.08em] text-[#0F172A]">
             {activeInn === 2 ? 'India' : 'Australia'} Bowling
@@ -195,7 +210,7 @@ export function ScorecardTab({ balls, currentInnings = 1 }) {
             </tbody>
           </table>
         </div>
-      </section>
+      </motion.section>
     </div>
   );
 }
