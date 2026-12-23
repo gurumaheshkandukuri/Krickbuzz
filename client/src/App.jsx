@@ -323,9 +323,24 @@ export default function App() {
   ];
 
   const desktopTabs = [
-    { id: 'predict', label: 'Predict', icon: Trophy },
-    { id: 'chat', label: 'Chat', icon: MessageSquare },
-    { id: 'ask', label: 'Ask AI', icon: MessageCircleQuestion },
+    {
+      id: 'predict',
+      label: 'Predict',
+      icon: Trophy,
+      subtitle: 'Pick the next over run bracket to earn leaderboard points.',
+    },
+    {
+      id: 'chat',
+      label: 'Chat',
+      icon: MessageSquare,
+      subtitle: 'Live fan room with rate-limit protection and AI moderation.',
+    },
+    {
+      id: 'ask',
+      label: 'Ask AI',
+      icon: MessageCircleQuestion,
+      subtitle: 'Ask match questions grounded strictly in stored ball data.',
+    },
   ];
 
   const renderMainView = (viewId) => {
@@ -421,10 +436,17 @@ export default function App() {
 
       <Navbar
         match={match}
-        activeView={mainViewTab}
-        onSelectView={(viewId) => {
+        activeDesktopView={mainViewTab}
+        activeMobileView={mobileTab}
+        onSelectDesktopView={(viewId) => {
           setMainViewTab(viewId);
           setMobileTab(viewId);
+        }}
+        onSelectMobileView={(viewId) => {
+          setMobileTab(viewId);
+          if (viewTabs.some((v) => v.id === viewId)) {
+            setMainViewTab(viewId);
+          }
         }}
         connectionState={connectionState}
         latencyMs={latencyMs}
@@ -513,43 +535,8 @@ export default function App() {
         onSelectPlayer={setSelectedPlayer}
       />
 
-      {/* Mobile-only Scrollable Inset Trough Tab Navigation */}
-      <nav aria-label="Match sections" className="lg:hidden px-4 pt-2 pb-1">
-        <div
-          role="tablist"
-          className="flex items-center gap-1 p-1.5 neu-inset rounded-[16px] overflow-x-auto"
-        >
-          {mobileTabs.map((tab) => {
-            const Icon = tab.icon;
-            const active = mobileTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                role="tab"
-                type="button"
-                aria-selected={active}
-                onClick={() => setMobileTab(tab.id)}
-                className={`relative py-2 px-3 rounded-[12px] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors active:scale-[0.98] shrink-0 ${
-                  active ? 'text-white' : 'text-[#475569] hover:text-[#0F172A]'
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="activeMobileTab"
-                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 rounded-[12px] neu-soft bg-[#1D4ED8]"
-                  />
-                )}
-                <Icon className="relative z-10 w-3.5 h-3.5" />
-                <span className="relative z-10">{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
-
-      {/* Main Content: Single column on mobile, locked 2-column Broadcast Grid on Desktop */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-3">
+      {/* Main Content: Single column on mobile (pb-20 clears fixed bottom nav), locked 2-column Broadcast Grid on Desktop */}
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 pt-3 pb-20 lg:pb-6">
         {/* Mobile View */}
         <div className="lg:hidden">
           {viewTabs.some((v) => v.id === mobileTab)
@@ -559,47 +546,8 @@ export default function App() {
 
         {/* Desktop 2-Column Broadcast Dashboard */}
         <div className="hidden lg:grid lg:grid-cols-[minmax(0,1fr)_370px] xl:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-5">
-          {/* Left Column: Secondary View Switcher + Active Match Centre View */}
+          {/* Left Column: Active Match Centre View (controlled cleanly by Global Navbar) */}
           <section className="min-w-0 space-y-3" aria-label="Match centre views">
-            <div className="flex items-center justify-between gap-3">
-              <div
-                role="tablist"
-                aria-label="Match centre tabs"
-                className="inline-flex items-center gap-1 p-1 neu-inset rounded-[14px]"
-              >
-                {viewTabs.map((tab) => {
-                  const Icon = tab.icon;
-                  const active = mainViewTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      role="tab"
-                      type="button"
-                      aria-selected={active}
-                      onClick={() => setMainViewTab(tab.id)}
-                      className={`relative py-1.5 px-3 rounded-[10px] text-xs font-bold inline-flex items-center gap-1.5 transition-colors active:scale-[0.98] ${
-                        active ? 'text-white' : 'text-[#475569] hover:text-[#0F172A]'
-                      }`}
-                    >
-                      {active && (
-                        <motion.span
-                          layoutId="activeViewTab"
-                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                          className="absolute inset-0 rounded-[10px] neu-soft bg-[#1D4ED8]"
-                        />
-                      )}
-                      <Icon className="relative z-10 w-3.5 h-3.5" />
-                      <span className="relative z-10">{tab.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <span className="text-[10px] font-mono-tabular font-semibold uppercase tracking-[0.08em] text-[#64748B] shrink-0">
-                {balls.length} deliveries
-              </span>
-            </div>
-
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={mainViewTab}
@@ -618,37 +566,42 @@ export default function App() {
             className="min-w-0 lg:sticky lg:top-[72px] space-y-3"
             aria-label="Interactive match panel"
           >
-            <div
-              role="tablist"
-              aria-label="Interactive features"
-              className="grid grid-cols-3 gap-1 p-1 neu-inset rounded-[16px]"
-            >
-              {desktopTabs.map((tab) => {
-                const Icon = tab.icon;
-                const active = desktopTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    role="tab"
-                    type="button"
-                    aria-selected={active}
-                    onClick={() => setDesktopTab(tab.id)}
-                    className={`relative py-1.5 px-2 rounded-[12px] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors active:scale-[0.98] ${
-                      active ? 'text-white' : 'text-[#475569] hover:text-[#0F172A]'
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="activeDockTab"
-                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                        className="absolute inset-0 rounded-[12px] neu-soft bg-[#1D4ED8]"
-                      />
-                    )}
-                    <Icon className="relative z-10 w-3.5 h-3.5" />
-                    <span className="relative z-10">{tab.label}</span>
-                  </button>
-                );
-              })}
+            <div className="space-y-1.5">
+              <div
+                role="tablist"
+                aria-label="Interactive features"
+                className="grid grid-cols-3 gap-1 p-1 neu-inset rounded-[16px]"
+              >
+                {desktopTabs.map((tab) => {
+                  const Icon = tab.icon;
+                  const active = desktopTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      role="tab"
+                      type="button"
+                      aria-selected={active}
+                      onClick={() => setDesktopTab(tab.id)}
+                      className={`relative py-1.5 px-2 rounded-[12px] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors active:scale-[0.98] ${
+                        active ? 'text-white' : 'text-[#475569] hover:text-[#0F172A]'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="activeDockTab"
+                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                          className="absolute inset-0 rounded-[12px] neu-soft bg-[#1D4ED8]"
+                        />
+                      )}
+                      <Icon className="relative z-10 w-3.5 h-3.5" />
+                      <span className="relative z-10">{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="px-1 text-[11px] text-[#475569]">
+                {desktopTabs.find((t) => t.id === desktopTab)?.subtitle}
+              </p>
             </div>
 
             <AnimatePresence mode="wait" initial={false}>
