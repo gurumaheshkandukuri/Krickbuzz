@@ -220,3 +220,110 @@ export function computeChartsData(balls = [], currentInnings = 1, totalOvers = 2
     },
   };
 }
+
+export function computePhaseBreakdown(balls = [], currentInnings = 1) {
+  const innBalls = balls.filter((b) => b.innings === currentInnings);
+  const phases = [
+    { id: 'pp', label: 'Powerplay', range: '1–6', min: 1, max: 6, runs: 0, wickets: 0, legalBalls: 0 },
+    { id: 'mid', label: 'Middle', range: '7–15', min: 7, max: 15, runs: 0, wickets: 0, legalBalls: 0 },
+    { id: 'death', label: 'Death', range: '16–20', min: 16, max: 20, runs: 0, wickets: 0, legalBalls: 0 },
+  ];
+
+  for (const b of innBalls) {
+    const phase = phases.find((p) => b.over >= p.min && b.over <= p.max);
+    if (!phase) continue;
+    phase.runs += b.totalRuns ?? (b.runs || 0) + (b.extras || 0);
+    if (b.isWicket) phase.wickets += 1;
+    if (b.isLegal) phase.legalBalls += 1;
+  }
+
+  return phases.map((p) => ({
+    ...p,
+    rr: p.legalBalls > 0 ? ((p.runs * 6) / p.legalBalls).toFixed(2) : '--',
+  }));
+}
+
+export function computeProjectedBands(scoreboard, totalOvers = 20) {
+  const runs = Number(scoreboard?.runs || 0);
+  const legalBalls = Number(scoreboard?.legalBalls || 0);
+  const remainingBalls = Math.max(0, totalOvers * 6 - legalBalls);
+  const remainingOvers = remainingBalls / 6;
+  const crr = legalBalls > 0 ? (runs * 6) / legalBalls : 0;
+
+  return [
+    { label: `Current RR (${crr.toFixed(2)})`, score: Math.round(runs + crr * remainingOvers), accent: 'text-[#059669]' },
+    { label: 'At 8.0 RPO', score: Math.round(runs + 8 * remainingOvers), accent: 'text-[#0284C7]' },
+    { label: 'At 10.0 RPO', score: Math.round(runs + 10 * remainingOvers), accent: 'text-[#1D4ED8]' },
+    { label: 'At 12.0 RPO', score: Math.round(runs + 12 * remainingOvers), accent: 'text-[#D97706]' },
+  ];
+}
+
+export function computeKeyMoments(balls = [], currentInnings = 1) {
+  const innBalls = balls
+    .filter((b) => b.innings === currentInnings)
+    .sort((a, b) => a.seq - b.seq);
+
+  const moments = [];
+  const batterRuns = new Map();
+  const overRuns = new Map();
+  let boundaryStreak = 0;
+
+  for (const b of innBalls) {
+    const total = b.totalRuns ?? (b.runs || 0) + (b.extras || 0);
+    overRuns.set(b.over, (overRuns.get(b.over) || 0) + total);
+
+    const prevBat = batterRuns.get(b.batsman) || 0;
+    const nextBat = prevBat + (b.runs || 0);
+    batterRuns.set(b.batsman, nextBat);
+
+    if (prevBat < 50 && nextBat >= 50) {
+      moments.push({
+        id: `50-${b.seq}`,
+        kind: 'MILESTONE',
+        label: `${b.batsman} reaches 50 (${nextBat})`,
+        meta: `${b.over}.${b.ballInOver} ov`,
+      });
+    } else if (prevBat < 100 && nextBat >= 100) {
+      moments.push({
+        id: `100-${b.seq}`,
+        kind: 'MILESTONE',
+        label: `${b.batsman} reaches 100 (${nextBat})`,
+        meta: `${b.over}.${b.ballInOver} ov`,
+      });
+    }
+
+    if (b.isWicket) {
+      moments.push({
+        id: `w-${b.seq}`,
+        kind: 'WICKET',
+        label: `${b.batsman} ${b.wicketType || 'out'} b ${b.bowler}`,
+        meta: `${b.over}.${b.ballInOver} ov`,
+      });
+    }
+
+    if (b.runs === 4 || b.runs === 6) {
+      boundaryStreak += 1;
+      if (boundaryStreak === 3) {
+        moments.push({
+          id: `streak-${b.seq}`,
+          kind: 'STREAK',
+          label: `3 consecutive boundaries (${b.batsman})`,
+          meta: `${b.over}.${b.ballInOver} ov`,
+        });
+      }
+    } else {
+      boundaryStreak = 0;
+    }
+
+    if (b.isLegal && b.ballInOver === 6 && (overRuns.get(b.over) || 0) >= 12) {
+      moments.push({
+        id: `bigover-${b.over}`,
+        kind: 'BIG_OVER',
+        label: `Big Over ${b.over}: ${overRuns.get(b.over)} runs off ${b.bowler}`,
+        meta: `Over ${b.over}`,
+      });
+    }
+  }
+
+  return moments.slice(-6).reverse();
+}

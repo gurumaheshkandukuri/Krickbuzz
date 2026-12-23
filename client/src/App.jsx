@@ -319,6 +319,7 @@ export default function App() {
       return (
         <ChartsTab
           balls={balls}
+          scoreboard={scoreboard}
           currentInnings={scoreboard.currentInnings}
           totalOvers={match?.total_overs || 20}
         />
@@ -388,6 +389,23 @@ export default function App() {
           }}
         />
       )}
+
+      {/* Slim Fixtures / Series Ticker Strip */}
+      <div className="bg-[#D8E2F0] px-4 pt-2">
+        <div className="max-w-6xl mx-auto flex items-center gap-2 overflow-x-auto pb-0.5 text-[11px]">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full neu-soft bg-[#1D4ED8] text-white font-bold shrink-0">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#34D399] animate-live-dot" />
+            LIVE · IND vs AUS (T20I)
+          </span>
+          <span className="px-3 py-1 rounded-full neu-inset text-[#475569] font-medium shrink-0">
+            UPCOMING · ENG vs SA · 7:30 PM
+          </span>
+          <span className="px-3 py-1 rounded-full neu-inset text-[#475569] font-medium shrink-0">
+            RESULT · NZ vs PAK · NZ won by 5 wkts
+          </span>
+        </div>
+      </div>
+
       <BroadcastScoreboard
         match={match}
         scoreboard={scoreboard}

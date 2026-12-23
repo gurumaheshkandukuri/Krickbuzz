@@ -60,9 +60,18 @@ function getOutcomeStyle(ball) {
   };
 }
 
+const QUICK_FILTERS = [
+  { id: 'all', label: 'All' },
+  { id: 'wickets', label: 'Wickets' },
+  { id: 'fours', label: 'Fours' },
+  { id: 'sixes', label: 'Sixes' },
+  { id: 'overs', label: 'Overs' },
+];
+
 export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [filterQuery, setFilterQuery] = useState('');
+  const [quickFilter, setQuickFilter] = useState('all');
 
   const { ordered, overTotals } = useMemo(() => {
     const sorted = [...balls].sort((a, b) => b.seq - a.seq);
@@ -80,8 +89,12 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
 
   const filtered = useMemo(() => {
     const q = filterQuery.trim().toLowerCase();
-    if (!q) return ordered;
     return ordered.filter((b) => {
+      if (quickFilter === 'wickets' && !b.isWicket) return false;
+      if (quickFilter === 'fours' && b.runs !== 4) return false;
+      if (quickFilter === 'sixes' && b.runs !== 6) return false;
+
+      if (!q) return true;
       if (q === 'w' || q === 'wicket') return b.isWicket;
       if (q === '4' || q === 'four') return b.runs === 4;
       if (q === '6' || q === 'six') return b.runs === 6;
@@ -91,7 +104,28 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
         b.commentary?.toLowerCase().includes(q)
       );
     });
-  }, [ordered, filterQuery]);
+  }, [ordered, filterQuery, quickFilter]);
+
+  const overRows = useMemo(() => {
+    if (quickFilter !== 'overs') return [];
+    const seen = new Set();
+    const list = [];
+    for (const b of ordered) {
+      const key = `${b.innings}-${b.over}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const summary = overTotals.get(key) || { runs: 0, wickets: 0, legalBalls: 0 };
+      list.push({
+        key,
+        innings: b.innings,
+        over: b.over,
+        bowler: b.bowler,
+        runs: summary.runs,
+        wickets: summary.wickets,
+      });
+    }
+    return list;
+  }, [ordered, overTotals, quickFilter]);
 
   return (
     <AnimatePresence mode="wait" initial={false}>
@@ -178,23 +212,34 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
             </section>
           )}
 
-          {/* Single Grouped Raised Sheet with Search Expand + Over Dividers */}
+          {/* Single Grouped Raised Sheet with Quick Filter Pills + Search Expand + Over Dividers */}
           <div className="neu-raised rounded-[18px] overflow-hidden">
             {/* Compact Filter Bar */}
-            <div className="px-4 py-2 border-b border-[#0F172A]/[0.07] flex items-center justify-between gap-2">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#64748B]">
-                {filterQuery
-                  ? `${filtered.length} matching deliver${filtered.length === 1 ? 'y' : 'ies'}`
-                  : 'Latest Deliveries'}
-              </span>
+            <div className="px-4 py-2 border-b border-[#0F172A]/[0.07] flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1 overflow-x-auto" role="group" aria-label="Commentary quick filters">
+                {QUICK_FILTERS.map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setQuickFilter(f.id)}
+                    className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.06em] transition-colors shrink-0 ${
+                      quickFilter === f.id
+                        ? 'bg-[#1D4ED8] text-white'
+                        : 'neu-inset text-[#475569] hover:text-[#0F172A]'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5 ml-auto">
                 <AnimatePresence initial={false}>
                   {searchOpen && (
                     <motion.input
                       key="feed-search"
                       initial={{ width: 0, opacity: 0 }}
-                      animate={{ width: 190, opacity: 1 }}
+                      animate={{ width: 170, opacity: 1 }}
                       exit={{ width: 0, opacity: 0 }}
                       transition={{ duration: 0.18, ease: 'easeOut' }}
                       type="text"
@@ -226,9 +271,33 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
               </div>
             </div>
 
-            {filtered.length === 0 ? (
+            {quickFilter === 'overs' ? (
+              <div className="divide-y divide-[#0F172A]/[0.07]">
+                {overRows.map((o) => (
+                  <div
+                    key={o.key}
+                    className="px-4 py-2.5 flex items-center justify-between text-xs hover:bg-[#DCE6F5]/45 transition-colors"
+                  >
+                    <div>
+                      <span className="font-mono-tabular font-bold text-[#0284C7]">
+                        Over {o.over}
+                      </span>
+                      <span className="text-[#64748B] ml-2 text-[11px]">
+                        Inn {o.innings} · {o.bowler}
+                      </span>
+                    </div>
+                    <div className="font-mono-tabular font-bold text-[#0F172A]">
+                      {o.runs} run{o.runs === 1 ? '' : 's'}
+                      {o.wickets > 0 && (
+                        <span className="text-[#E11D48] ml-1.5">· {o.wickets}W</span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : filtered.length === 0 ? (
               <div className="p-6 text-center text-xs text-[#475569]">
-                No deliveries match &ldquo;{filterQuery}&rdquo;.
+                No deliveries match the current filter.
               </div>
             ) : (
               <div

@@ -91,15 +91,30 @@ export function BroadcastScoreboard({
   const activeTeam = scoreboard.currentInnings === 2 ? teamB : teamA;
   const inningsLabel = scoreboard.currentInnings === 2 ? '2nd Innings' : '1st Innings';
 
-  const { projectedScore, last12Runs, totalExtras } = useMemo(() => {
+  const { projectedScore, last12Runs, totalExtras, chaseInfo } = useMemo(() => {
     const inningsBalls = balls.filter((b) => b.innings === scoreboard.currentInnings);
     const crr = Number.parseFloat(scoreboard.runRate || '0');
     const projected = scoreboard.legalBalls > 0 && Number.isFinite(crr) ? Math.round(crr * 20) : 0;
     const recent12 = inningsBalls.slice(-12);
     const last12 = recent12.reduce((sum, b) => sum + (b.totalRuns ?? (b.runs || 0) + (b.extras || 0)), 0);
     const extras = inningsBalls.reduce((sum, b) => sum + (b.extras || 0), 0);
-    return { projectedScore: projected, last12Runs: last12, totalExtras: extras };
-  }, [balls, scoreboard.currentInnings, scoreboard.legalBalls, scoreboard.runRate]);
+
+    let chase = null;
+    if (scoreboard.currentInnings === 2) {
+      const inn1Runs = balls
+        .filter((b) => b.innings === 1)
+        .reduce((sum, b) => sum + (b.totalRuns ?? (b.runs || 0) + (b.extras || 0)), 0);
+      if (inn1Runs > 0) {
+        const target = inn1Runs + 1;
+        const needed = Math.max(0, target - scoreboard.runs);
+        const ballsLeft = Math.max(0, (match?.total_overs || 20) * 6 - scoreboard.legalBalls);
+        const rrr = ballsLeft > 0 ? ((needed * 6) / ballsLeft).toFixed(2) : '0.00';
+        chase = { target, needed, ballsLeft, rrr };
+      }
+    }
+
+    return { projectedScore: projected, last12Runs: last12, totalExtras: extras, chaseInfo: chase };
+  }, [balls, match?.total_overs, scoreboard.currentInnings, scoreboard.legalBalls, scoreboard.runRate, scoreboard.runs]);
 
   return (
     <header className="sticky top-0 lg:static z-30 bg-[#D8E2F0]/95 pt-2 pb-1 px-4">
@@ -351,12 +366,29 @@ export function BroadcastScoreboard({
 
             {/* Compact Match Context Strip */}
             <div className="mt-2 pt-1.5 border-t border-[#0F172A]/[0.07] flex flex-wrap items-center gap-x-3 sm:gap-x-5 gap-y-1 text-[11px]">
-              <span className="text-[#64748B] font-semibold uppercase tracking-[0.06em] text-[10px]">
-                Projected (20 ov):{' '}
-                <strong className="font-mono-tabular text-xs text-[#0F172A]">
-                  {projectedScore > 0 ? projectedScore : '--'}
-                </strong>
-              </span>
+              {chaseInfo ? (
+                <span className="text-[#1D4ED8] font-bold uppercase tracking-[0.06em] text-[10px]">
+                  Need{' '}
+                  <strong className="font-mono-tabular text-xs text-[#E11D48]">
+                    {chaseInfo.needed}
+                  </strong>{' '}
+                  in{' '}
+                  <strong className="font-mono-tabular text-xs text-[#0F172A]">
+                    {chaseInfo.ballsLeft}b
+                  </strong>{' '}
+                  · RRR{' '}
+                  <strong className="font-mono-tabular text-xs text-[#059669]">
+                    {chaseInfo.rrr}
+                  </strong>
+                </span>
+              ) : (
+                <span className="text-[#64748B] font-semibold uppercase tracking-[0.06em] text-[10px]">
+                  Projected (20 ov):{' '}
+                  <strong className="font-mono-tabular text-xs text-[#0F172A]">
+                    {projectedScore > 0 ? projectedScore : '--'}
+                  </strong>
+                </span>
+              )}
               <span className="text-[#64748B] font-semibold uppercase tracking-[0.06em] text-[10px]">
                 Last 12 Balls:{' '}
                 <strong className="font-mono-tabular text-xs text-[#0284C7]">

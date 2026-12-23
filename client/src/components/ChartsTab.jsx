@@ -1,11 +1,28 @@
 import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { computeChartsData } from '../lib/cricketData';
+import {
+  computeChartsData,
+  computeKeyMoments,
+  computePhaseBreakdown,
+  computeProjectedBands,
+} from '../lib/cricketData';
 
-export function ChartsTab({ balls, currentInnings = 1, totalOvers = 20 }) {
+export function ChartsTab({ balls, scoreboard, currentInnings = 1, totalOvers = 20 }) {
   const charts = useMemo(
     () => computeChartsData(balls, currentInnings, totalOvers),
     [balls, currentInnings, totalOvers]
+  );
+  const phases = useMemo(
+    () => computePhaseBreakdown(balls, currentInnings),
+    [balls, currentInnings]
+  );
+  const projectedBands = useMemo(
+    () => computeProjectedBands(scoreboard, totalOvers),
+    [scoreboard, totalOvers]
+  );
+  const keyMoments = useMemo(
+    () => computeKeyMoments(balls, currentInnings),
+    [balls, currentInnings]
   );
 
   const maxOverRuns = Math.max(
@@ -94,6 +111,87 @@ export function ChartsTab({ balls, currentInnings = 1, totalOvers = 20 }) {
             )}
           </div>
         </div>
+      </div>
+
+      {/* Phase Breakdown (Powerplay / Middle / Death) */}
+      <section className="neu-raised rounded-[18px] overflow-hidden" aria-label="Match phase breakdown">
+        <div className="px-4 py-2 border-b border-[#0F172A]/[0.07]">
+          <h2 className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#64748B]">
+            Innings {currentInnings} Phase Breakdown
+          </h2>
+        </div>
+        <div className="grid grid-cols-3 divide-x divide-[#0F172A]/[0.07]">
+          {phases.map((p) => (
+            <div key={p.id} className="p-3 text-center">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#64748B]">
+                {p.label} ({p.range})
+              </div>
+              <div className="mt-1 text-base font-bold font-mono-tabular text-[#0F172A]">
+                {p.runs}
+                <span className="text-[#E11D48]">/{p.wickets}</span>
+              </div>
+              <div className="text-[10px] font-mono-tabular font-semibold text-[#059669]">
+                RR {p.rr}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Projected Score Bands & Key Moments */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <section className="neu-raised rounded-[18px] overflow-hidden" aria-label="Projected score table">
+          <div className="px-4 py-2 border-b border-[#0F172A]/[0.07]">
+            <h2 className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#64748B]">
+              Projected Score ({totalOvers} Ov)
+            </h2>
+          </div>
+          <div className="divide-y divide-[#0F172A]/[0.07] text-xs">
+            {projectedBands.map((band) => (
+              <div key={band.label} className="px-4 py-2 flex items-center justify-between">
+                <span className="text-[#475569] font-medium">{band.label}</span>
+                <span className={`font-mono-tabular font-bold ${band.accent}`}>
+                  {band.score}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="neu-raised rounded-[18px] overflow-hidden" aria-label="Key moments">
+          <div className="px-4 py-2 border-b border-[#0F172A]/[0.07]">
+            <h2 className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#64748B]">
+              Key Moments
+            </h2>
+          </div>
+          {keyMoments.length === 0 ? (
+            <div className="p-4 text-center text-xs text-[#64748B]">
+              Waiting for turning points...
+            </div>
+          ) : (
+            <ul className="divide-y divide-[#0F172A]/[0.07] text-xs">
+              {keyMoments.map((m) => (
+                <li key={m.id} className="px-4 py-2 flex items-center justify-between gap-2">
+                  <span className="font-medium text-[#0F172A] truncate">
+                    <span
+                      className={`inline-block w-1.5 h-1.5 rounded-full mr-2 ${
+                        m.kind === 'WICKET'
+                          ? 'bg-[#E11D48]'
+                          : m.kind === 'BIG_OVER'
+                            ? 'bg-[#D97706]'
+                            : 'bg-[#0284C7]'
+                      }`}
+                    />
+                    {m.label}
+                  </span>
+                  <span className="text-[10px] font-mono-tabular text-[#64748B] shrink-0">
+                    {m.meta}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </div>
 
       {/* Manhattan Chart (Runs per Over) */}
