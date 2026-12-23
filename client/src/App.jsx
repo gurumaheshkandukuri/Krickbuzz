@@ -3,6 +3,7 @@ import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import {
   Activity,
   BarChart3,
+  CalendarDays,
   CheckCircle2,
   ClipboardList,
   MessageCircleQuestion,
@@ -32,6 +33,8 @@ import { LiveFeedTab } from './components/LiveFeedTab';
 import { ScorecardTab } from './components/ScorecardTab';
 import { ChartsTab } from './components/ChartsTab';
 import { InfoTab } from './components/InfoTab';
+import { FixturesTab } from './components/FixturesTab';
+import { PlayerModal } from './components/PlayerModal';
 import { PredictTab } from './components/PredictTab';
 import { ChatTab } from './components/ChatTab';
 import { AskAiTab } from './components/AskAiTab';
@@ -61,6 +64,7 @@ export default function App() {
   const [showIntro, setShowIntro] = useState(true);
   const [mainViewTab, setMainViewTab] = useState('live');
   const [mobileTab, setMobileTab] = useState('live');
+  const [selectedPlayer, setSelectedPlayer] = useState(null);
   const [desktopTab, setDesktopTab] = useState('predict');
   const [auth, setAuth] = useState(loadStoredAuth);
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -304,6 +308,7 @@ export default function App() {
     { id: 'scorecard', label: 'Scorecard', icon: ClipboardList },
     { id: 'charts', label: 'Overs & Charts', icon: BarChart3 },
     { id: 'info', label: 'Squads & Info', icon: Users },
+    { id: 'fixtures', label: 'Fixtures', icon: CalendarDays },
   ];
 
   const mobileTabs = [
@@ -311,6 +316,7 @@ export default function App() {
     { id: 'scorecard', label: 'Scorecard', icon: ClipboardList },
     { id: 'charts', label: 'Charts', icon: BarChart3 },
     { id: 'info', label: 'Squads', icon: Users },
+    { id: 'fixtures', label: 'Fixtures', icon: CalendarDays },
     { id: 'predict', label: 'Predict', icon: Trophy },
     { id: 'chat', label: 'Chat', icon: MessageSquare },
     { id: 'ask', label: 'Ask AI', icon: MessageCircleQuestion },
@@ -324,7 +330,13 @@ export default function App() {
 
   const renderMainView = (viewId) => {
     if (viewId === 'scorecard') {
-      return <ScorecardTab balls={balls} currentInnings={scoreboard.currentInnings} />;
+      return (
+        <ScorecardTab
+          balls={balls}
+          currentInnings={scoreboard.currentInnings}
+          onSelectPlayer={setSelectedPlayer}
+        />
+      );
     }
     if (viewId === 'charts') {
       return (
@@ -337,7 +349,10 @@ export default function App() {
       );
     }
     if (viewId === 'info') {
-      return <InfoTab match={match} />;
+      return <InfoTab match={match} onSelectPlayer={setSelectedPlayer} />;
+    }
+    if (viewId === 'fixtures') {
+      return <FixturesTab />;
     }
     return (
       <div className="space-y-3">
@@ -495,6 +510,7 @@ export default function App() {
         balls={balls}
         currentInnings={scoreboard.currentInnings}
         loading={feedLoading}
+        onSelectPlayer={setSelectedPlayer}
       />
 
       {/* Mobile-only Scrollable Inset Trough Tab Navigation */}
@@ -654,6 +670,12 @@ export default function App() {
         isOpen={authModalOpen}
         onClose={() => setAuthModalOpen(false)}
         onAuthSuccess={handleAuthSuccess}
+      />
+
+      <PlayerModal
+        playerName={selectedPlayer}
+        balls={balls}
+        onClose={() => setSelectedPlayer(null)}
       />
     </div>
     </MotionConfig>

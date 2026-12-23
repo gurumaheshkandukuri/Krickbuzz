@@ -30,6 +30,7 @@ const NAV_ITEMS = [
   { id: 'scorecard', label: 'Scorecard' },
   { id: 'charts', label: 'Charts' },
   { id: 'info', label: 'Squads' },
+  { id: 'fixtures', label: 'Fixtures' },
 ];
 
 export function Navbar({

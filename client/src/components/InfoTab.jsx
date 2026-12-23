@@ -8,7 +8,7 @@ function getRoleStyle(role) {
   return 'neu-inset text-[#475569]';
 }
 
-export function InfoTab({ match }) {
+export function InfoTab({ match, onSelectPlayer }) {
   return (
     <div className="space-y-3">
       {/* Match Info Card */}
@@ -75,7 +75,11 @@ export function InfoTab({ match }) {
                   key={p.name}
                   className="px-4 py-2 flex items-center justify-between gap-2 hover:bg-[#DCE6F5]/45 transition-colors"
                 >
-                  <span className="font-semibold text-[#0F172A] truncate">
+                  <button
+                    type="button"
+                    onClick={() => onSelectPlayer?.(p.name)}
+                    className="font-semibold text-[#0F172A] truncate text-left hover:text-[#1D4ED8] hover:underline focus-visible:outline-none focus-visible:underline"
+                  >
                     <span className="font-mono-tabular text-[#64748B] mr-2 text-[11px]">
                       {String(idx + 1).padStart(2, '0')}
                     </span>
@@ -85,7 +89,7 @@ export function InfoTab({ match }) {
                         (C)
                       </span>
                     )}
-                  </span>
+                  </button>
                   <span
                     className={`px-2 py-0.5 rounded-full text-[9px] font-mono-tabular font-bold shrink-0 ${getRoleStyle(
                       p.role

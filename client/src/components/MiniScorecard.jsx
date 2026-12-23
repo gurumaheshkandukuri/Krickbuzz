@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 
-export function MiniScorecard({ balls, currentInnings, loading = false }) {
+export function MiniScorecard({ balls, currentInnings, loading = false, onSelectPlayer }) {
   const { topBatters, currentBowler } = useMemo(() => {
     const inningsBalls = balls.filter((b) => b.innings === currentInnings);
     if (inningsBalls.length === 0) {
@@ -118,7 +118,11 @@ export function MiniScorecard({ balls, currentInnings, loading = false }) {
                   {topBatters.map((b) => (
                     <tr key={b.name} className="hover:bg-[#DCE6F5]/45 transition-colors">
                       <td className="py-1.5 pr-2 font-semibold text-[#0F172A] truncate max-w-[130px]">
-                        <span className="inline-flex items-center gap-1.5 truncate max-w-full">
+                        <button
+                          type="button"
+                          onClick={() => onSelectPlayer?.(b.name)}
+                          className="inline-flex items-center gap-1.5 truncate max-w-full text-left hover:text-[#1D4ED8] hover:underline focus-visible:outline-none focus-visible:underline"
+                        >
                           {b.onStrike && (
                             <span
                               className="w-1.5 h-1.5 rounded-full bg-[#059669] animate-live-dot shrink-0"
@@ -127,7 +131,7 @@ export function MiniScorecard({ balls, currentInnings, loading = false }) {
                           )}
                           <span className="truncate">{b.name}</span>
                           {b.onStrike && <span className="text-[#059669] font-bold shrink-0">*</span>}
-                        </span>
+                        </button>
                       </td>
                       <td className="py-1.5 px-1.5 text-right font-mono-tabular font-bold text-[#0284C7]">
                         {b.runs}
@@ -166,7 +170,13 @@ export function MiniScorecard({ balls, currentInnings, loading = false }) {
                   <tbody className="text-xs">
                     <tr className="hover:bg-[#DCE6F5]/45 transition-colors">
                       <td className="py-1.5 pr-2 font-semibold text-[#0F172A] truncate max-w-[130px]">
-                        {currentBowler.name}
+                        <button
+                          type="button"
+                          onClick={() => onSelectPlayer?.(currentBowler.name)}
+                          className="truncate max-w-full text-left hover:text-[#1D4ED8] hover:underline focus-visible:outline-none focus-visible:underline"
+                        >
+                          {currentBowler.name}
+                        </button>
                       </td>
                       <td className="py-1.5 px-2 text-right font-mono-tabular text-[#0F172A]">
                         {currentBowler.overs}

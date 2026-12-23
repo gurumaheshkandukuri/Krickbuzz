@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { computeInningsScorecard } from '../lib/cricketData';
 
-export function ScorecardTab({ balls, currentInnings = 1 }) {
+export function ScorecardTab({ balls, currentInnings = 1, onSelectPlayer }) {
   const hasInn2 = balls.some((b) => b.innings === 2);
   const [selectedInnings, setSelectedInnings] = useState(currentInnings);
   const activeInn = hasInn2 ? selectedInnings : 1;
@@ -70,7 +70,13 @@ export function ScorecardTab({ balls, currentInnings = 1 }) {
                 sc.batting.map((b) => (
                   <tr key={b.name} className="hover:bg-[#DCE6F5]/45 transition-colors">
                     <td className="py-2 pr-2 font-semibold text-[#0F172A]">
-                      <div>{b.name}</div>
+                      <button
+                        type="button"
+                        onClick={() => onSelectPlayer?.(b.name)}
+                        className="text-left hover:text-[#1D4ED8] hover:underline focus-visible:outline-none focus-visible:underline"
+                      >
+                        {b.name}
+                      </button>
                       <div className="sm:hidden text-[10px] font-normal text-[#64748B]">
                         {b.status}
                       </div>
@@ -117,9 +123,20 @@ export function ScorecardTab({ balls, currentInnings = 1 }) {
               <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#64748B] block mb-1">
                 Yet to Bat
               </span>
-              <p className="text-[11px] text-[#475569] leading-relaxed">
-                {sc.yetToBat.join(' · ')}
-              </p>
+              <div className="flex flex-wrap gap-1.5 text-[11px] text-[#475569] leading-relaxed">
+                {sc.yetToBat.map((name, idx) => (
+                  <React.Fragment key={name}>
+                    <button
+                      type="button"
+                      onClick={() => onSelectPlayer?.(name)}
+                      className="font-medium hover:text-[#1D4ED8] hover:underline focus-visible:outline-none focus-visible:underline"
+                    >
+                      {name}
+                    </button>
+                    {idx < sc.yetToBat.length - 1 && <span className="text-[#94A3B8]">·</span>}
+                  </React.Fragment>
+                ))}
+              </div>
             </div>
           )}
         </div>
@@ -188,7 +205,15 @@ export function ScorecardTab({ balls, currentInnings = 1 }) {
               ) : (
                 sc.bowling.map((bw) => (
                   <tr key={bw.name} className="hover:bg-[#DCE6F5]/45 transition-colors">
-                    <td className="py-2 pr-2 font-semibold text-[#0F172A]">{bw.name}</td>
+                    <td className="py-2 pr-2 font-semibold text-[#0F172A]">
+                      <button
+                        type="button"
+                        onClick={() => onSelectPlayer?.(bw.name)}
+                        className="text-left hover:text-[#1D4ED8] hover:underline focus-visible:outline-none focus-visible:underline"
+                      >
+                        {bw.name}
+                      </button>
+                    </td>
                     <td className="py-2 px-1.5 text-right font-mono-tabular text-[#0F172A]">
                       {bw.overs}
                     </td>

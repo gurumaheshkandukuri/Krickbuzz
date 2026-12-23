@@ -360,9 +360,6 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
                                   label={`Cheer ${ball.batsman}'s ${style.label}`}
                                 />
                               )}
-                              <span className="text-[10px] font-mono-tabular text-[#64748B]">
-                                #{ball.seq}
-                              </span>
                             </div>
                           </div>
 
