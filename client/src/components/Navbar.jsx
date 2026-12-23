@@ -16,7 +16,6 @@ import {
   Play,
   Radio,
   RefreshCw,
-  RotateCcw,
   Trophy,
   Users,
   WifiOff,
@@ -74,7 +73,6 @@ export function Navbar({
   onOpenAuth,
   onLogout,
   onSimulateBall,
-  onReplayIntro,
   simulating,
 }) {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -340,20 +338,6 @@ export function Navbar({
                             {user.role}
                           </span>
                         </div>
-                        {onReplayIntro && (
-                          <button
-                            type="button"
-                            role="menuitem"
-                            onClick={() => {
-                              setUserMenuOpen(false);
-                              onReplayIntro();
-                            }}
-                            className="mt-1 w-full px-2.5 py-1.5 rounded-[10px] text-left text-xs font-medium text-[#475569] hover:bg-[#D8E2F0] hover:text-[#0F172A] inline-flex items-center gap-2 transition-colors"
-                          >
-                            <RotateCcw className="w-3.5 h-3.5" />
-                            Replay Intro
-                          </button>
-                        )}
                         <button
                           type="button"
                           role="menuitem"
@@ -361,7 +345,7 @@ export function Navbar({
                             setUserMenuOpen(false);
                             onLogout();
                           }}
-                          className="mt-0.5 w-full px-2.5 py-1.5 rounded-[10px] text-left text-xs font-semibold text-[#E11D48] hover:bg-[#FCE8EC] inline-flex items-center gap-2 transition-colors"
+                          className="mt-1 w-full px-2.5 py-1.5 rounded-[10px] text-left text-xs font-semibold text-[#E11D48] hover:bg-[#FCE8EC] inline-flex items-center gap-2 transition-colors"
                         >
                           <LogOut className="w-3.5 h-3.5" />
                           Sign Out

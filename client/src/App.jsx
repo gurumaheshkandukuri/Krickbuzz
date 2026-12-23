@@ -27,7 +27,6 @@ import { Navbar } from './components/Navbar';
 import { BroadcastScoreboard } from './components/BroadcastScoreboard';
 import { MiniScorecard } from './components/MiniScorecard';
 import { PitchMapCard } from './components/PitchMapCard';
-import { IntroScrollHero } from './components/IntroScrollHero';
 import { AuthModal } from './components/AuthModal';
 import { LiveFeedTab } from './components/LiveFeedTab';
 import { ScorecardTab } from './components/ScorecardTab';
@@ -61,7 +60,6 @@ function loadStoredAuth() {
 }
 
 export default function App() {
-  const [showIntro, setShowIntro] = useState(true);
   const [mainViewTab, setMainViewTab] = useState('live');
   const [mobileTab, setMobileTab] = useState('live');
   const [selectedPlayer, setSelectedPlayer] = useState(null);
@@ -424,16 +422,6 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-[#D8E2F0] text-[#0F172A] flex flex-col">
-      {showIntro && (
-        <IntroScrollHero
-          matchTitle={match?.title || 'IND vs AUS · T20I LIVE'}
-          onSkip={() => {
-            setShowIntro(false);
-            window.scrollTo({ top: 0, behavior: 'auto' });
-          }}
-        />
-      )}
-
       <Navbar
         match={match}
         activeDesktopView={mainViewTab}
@@ -460,10 +448,6 @@ export default function App() {
         onOpenAuth={() => setAuthModalOpen(true)}
         onLogout={handleLogout}
         onSimulateBall={handleSimulateBall}
-        onReplayIntro={() => {
-          setShowIntro(true);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
         simulating={simulating}
       />
 
