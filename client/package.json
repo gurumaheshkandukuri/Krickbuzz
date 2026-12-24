@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "d3-scale": "^4.0.3",
     "framer-motion": "^15.0.3",
     "lucide-react": "^0.469.0",
     "react": "^19.0.0",
