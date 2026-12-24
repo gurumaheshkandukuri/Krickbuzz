@@ -1,6 +1,6 @@
 const matchStore = require('./matchStore');
 const { computeScoreboard } = require('./scoreboard');
-const { broadcastBall } = require('../ws/hub');
+const { broadcastBall, broadcastRaw } = require('../ws/hub');
 const { generateBallCommentaryAsync, generateInningsSummaryAsync } = require('./ai');
 const { scoreOverIfCompleted } = require('./predictionService');
 
@@ -237,15 +237,31 @@ async function simulateBall(matchId = 'demo', override = {}) {
 }
 
 let simulatorTimer = null;
+let pendingInAirTimer = null;
 
 function startSimulator({ matchId = 'demo', intervalMs = 3000 } = {}) {
   if (simulatorTimer) return simulatorTimer;
 
-  simulatorTimer = setInterval(() => {
-    simulateBall(matchId).catch((err) => {
-      console.error('[simulator] Tick error:', err.message);
-    });
-  }, intervalMs);
+  const runCycle = () => {
+    if (intervalMs >= 1500) {
+      broadcastRaw(matchId, { type: 'ball_status', status: 'in_air' });
+      pendingInAirTimer = setTimeout(() => {
+        pendingInAirTimer = null;
+        simulateBall(matchId).catch((err) => {
+          console.error('[simulator] Tick error:', err.message);
+        });
+      }, 1000);
+      if (typeof pendingInAirTimer.unref === 'function') {
+        pendingInAirTimer.unref();
+      }
+    } else {
+      simulateBall(matchId).catch((err) => {
+        console.error('[simulator] Tick error:', err.message);
+      });
+    }
+  };
+
+  simulatorTimer = setInterval(runCycle, intervalMs);
 
   if (typeof simulatorTimer.unref === 'function') {
     simulatorTimer.unref();
@@ -256,6 +272,10 @@ function startSimulator({ matchId = 'demo', intervalMs = 3000 } = {}) {
 }
 
 function stopSimulator() {
+  if (pendingInAirTimer) {
+    clearTimeout(pendingInAirTimer);
+    pendingInAirTimer = null;
+  }
   if (simulatorTimer) {
     clearInterval(simulatorTimer);
     simulatorTimer = null;

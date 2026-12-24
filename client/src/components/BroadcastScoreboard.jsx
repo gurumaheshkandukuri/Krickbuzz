@@ -1,16 +1,17 @@
 import React, { useMemo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { VelocityTiltCard } from './MotionPrimitives';
+import { MatchEventOverlay } from './MatchEventOverlay';
 
 function getBallCircleStyle(ball) {
   if (ball.isWicket) {
-    return 'bg-[#E11D48] text-white font-bold neu-soft';
+    return 'bg-[#B91C1C] text-white font-bold neu-soft';
   }
   if (ball.runs === 6) {
-    return 'bg-[#D97706] text-white font-bold neu-soft';
+    return 'bg-[#B45309] text-white font-bold neu-soft';
   }
   if (ball.runs === 4) {
-    return 'bg-[#0284C7] text-white font-bold neu-soft';
+    return 'bg-[#1D4ED8] text-white font-bold neu-soft';
   }
   if (ball.extraType === 'wide' || ball.extraType === 'noball') {
     return 'neu-soft text-[#D97706] font-bold';
@@ -35,6 +36,7 @@ export function BroadcastScoreboard({
   balls = [],
   currentOverBalls,
   flashEvent,
+  ballStatus = 'idle',
 }) {
   const teamA = match?.team_a_short || 'IND';
   const teamB = match?.team_b_short || 'AUS';
@@ -67,9 +69,10 @@ export function BroadcastScoreboard({
   }, [balls, match?.total_overs, scoreboard.currentInnings, scoreboard.legalBalls, scoreboard.runRate, scoreboard.runs]);
 
   return (
-    <section aria-label="Live match scoreboard" className="bg-[#D8E2F0] pt-2 pb-1 px-4">
+    <section aria-label="Live match scoreboard" className="bg-[#E4EBF2] pt-2 pb-1 px-4">
       <VelocityTiltCard className="max-w-6xl mx-auto neu-raised rounded-[18px]">
-        <div className="rounded-[18px] overflow-hidden">
+        <div className="relative rounded-[18px] overflow-hidden">
+          <MatchEventOverlay flashEvent={flashEvent} />
           {/* Scoreboard Body */}
           <div className="neu-hero-body px-4 sm:px-5 py-3 rounded-[18px]">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
@@ -87,6 +90,34 @@ export function BroadcastScoreboard({
                   <span className="text-[11px] text-[#475569] font-semibold ml-1">
                     {inningsLabel} · {activeTeam} batting
                   </span>
+                  <AnimatePresence>
+                    {ballStatus === 'in_air' && (
+                      <motion.span
+                        key="ball-in-air"
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.9 }}
+                        transition={{ duration: 0.16, ease: 'easeOut' }}
+                        role="status"
+                        aria-live="polite"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#B45309] text-white text-[10px] font-mono-tabular font-extrabold tracking-wider uppercase"
+                      >
+                        <motion.svg
+                          width="12"
+                          height="12"
+                          viewBox="0 0 16 16"
+                          fill="none"
+                          animate={{ y: [0, -2.5, 0] }}
+                          transition={{ duration: 0.55, repeat: Infinity, ease: 'easeInOut' }}
+                          aria-hidden="true"
+                        >
+                          <circle cx="8" cy="8" r="6.5" fill="#B91C1C" stroke="#FFFFFF" strokeWidth="1" />
+                          <path d="M4 5.5C6.5 7 9.5 9 12 10.5" stroke="#FFFFFF" strokeWidth="1.1" strokeDasharray="1.5 1.5" />
+                        </motion.svg>
+                        <span>BALL IN THE AIR...</span>
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5">

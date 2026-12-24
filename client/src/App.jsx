@@ -118,7 +118,7 @@ export default function App() {
       if (kind) {
         setFlashEvent({ kind, label, seq: ball.seq });
         if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
-        flashTimerRef.current = setTimeout(() => setFlashEvent(null), 2600);
+        flashTimerRef.current = setTimeout(() => setFlashEvent(null), 1400);
       }
 
       if (
@@ -210,6 +210,7 @@ export default function App() {
     lastSeq,
     heldSeq,
     caughtUpNotice,
+    ballStatus,
     dismissCaughtUpNotice,
     simulateReconnect,
   } = useMatchSocket(MATCH_ID, {
@@ -421,7 +422,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="min-h-screen bg-[#D8E2F0] text-[#0F172A] flex flex-col">
+    <div className="min-h-screen bg-[#E4EBF2] text-[#0F172A] flex flex-col">
       <Navbar
         match={match}
         activeDesktopView={mainViewTab}
@@ -489,7 +490,7 @@ export default function App() {
       </AnimatePresence>
 
       {/* Slim Fixtures / Series Ticker Strip */}
-      <div className="bg-[#D8E2F0] px-4 pt-2">
+      <div className="bg-[#E4EBF2] px-4 pt-2">
         <div className="max-w-6xl mx-auto flex items-center gap-2 overflow-x-auto pb-0.5 text-[11px]">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full neu-soft bg-[#1D4ED8] text-white font-bold shrink-0">
             <span className="w-1.5 h-1.5 rounded-full bg-[#34D399] animate-live-dot" />
@@ -510,6 +511,7 @@ export default function App() {
         balls={balls}
         currentOverBalls={currentOverBalls}
         flashEvent={flashEvent}
+        ballStatus={ballStatus}
       />
 
       <MiniScorecard

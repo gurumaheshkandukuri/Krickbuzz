@@ -44,6 +44,7 @@ export function useMatchSocket(
   const [lastSeq, setLastSeq] = useState(initialSeq);
   const [heldSeq, setHeldSeq] = useState(null);
   const [caughtUpNotice, setCaughtUpNotice] = useState(null);
+  const [ballStatus, setBallStatus] = useState('idle');
 
   const lastSeqRef = useRef(initialSeq);
   const callbacksRef = useRef({ onBall, onCommentary, onChat, onLeaderboard, onInningsSummary });
@@ -115,7 +116,10 @@ export function useMatchSocket(
         try {
           const msg = JSON.parse(event.data);
 
-          if (msg.type === 'ball') {
+          if (msg.type === 'ball_status') {
+            setBallStatus(msg.status === 'in_air' ? 'in_air' : 'idle');
+          } else if (msg.type === 'ball') {
+            setBallStatus('idle');
             if (typeof msg.seq === 'number' && msg.seq <= lastSeqRef.current) {
               return; // Deduplicate on reconnect
             }
@@ -149,6 +153,7 @@ export function useMatchSocket(
 
       ws.onclose = () => {
         if (disposed) return;
+        setBallStatus('idle');
         if (simOfflineRef.current) {
           setConnectionState('simulated-offline');
           return;
@@ -207,6 +212,7 @@ export function useMatchSocket(
     lastSeq,
     heldSeq,
     caughtUpNotice,
+    ballStatus,
     dismissCaughtUpNotice: () => setCaughtUpNotice(null),
     simulateReconnect,
   };

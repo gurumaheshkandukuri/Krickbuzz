@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { CricketLoader } from './CricketLoader';
 
 export function MiniScorecard({ balls, currentInnings, loading = false, onSelectPlayer }) {
   const { topBatters, currentBowler } = useMemo(() => {
@@ -91,8 +92,10 @@ export function MiniScorecard({ balls, currentInnings, loading = false, onSelect
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
-            className="max-w-6xl mx-auto neu-raised rounded-[18px] h-16 animate-pulse"
-          />
+            className="max-w-6xl mx-auto neu-raised rounded-[18px]"
+          >
+            <CricketLoader variant="stadium" label="Connecting to stadium telemetry..." />
+          </motion.div>
         ) : (
           <motion.div
             key="mini-live"

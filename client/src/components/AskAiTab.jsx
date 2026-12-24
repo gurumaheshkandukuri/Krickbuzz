@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, MessageCircleQuestion, Mic, MicOff, Send, ShieldCheck } from 'lucide-react';
 import { askMatch } from '../lib/api';
 import { MagneticButton, ProgressSubmitButton } from './MotionPrimitives';
+import { CricketLoader } from './CricketLoader';
 
 const SUGGESTED_QUESTIONS = [
   'Who is the top scorer?',
@@ -192,11 +193,10 @@ export function AskAiTab({ matchId, balls = [], scoreboard }) {
 
       {loading && (
         <div
-          className="p-3.5 rounded-[18px] neu-raised flex items-center gap-2.5 text-xs font-semibold text-[#1D4ED8]"
+          className="p-2 rounded-[18px] neu-raised"
           aria-busy="true"
         >
-          <span className="w-2 h-2 rounded-full bg-[#1D4ED8] animate-live-dot" />
-          Querying live match stats...
+          <CricketLoader variant="batting" label="Analyzing stored match stats..." />
         </div>
       )}
 

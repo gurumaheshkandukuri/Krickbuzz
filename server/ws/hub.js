@@ -145,5 +145,6 @@ module.exports = {
   attachWebSocketHub,
   broadcastBall,
   broadcastMatchEvent,
+  broadcastRaw: broadcastMatchEvent,
   getClientCount,
 };

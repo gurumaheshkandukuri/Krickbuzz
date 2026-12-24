@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Award, Search, X } from 'lucide-react';
 import { LiquidHeartButton } from './MotionPrimitives';
+import { CricketLoader } from './CricketLoader';
 
 function getOutcomeStyle(ball) {
   if (ball.isWicket) {
@@ -136,13 +137,11 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
-          className="neu-raised rounded-[18px] overflow-hidden divide-y divide-[#0F172A]/[0.07]"
+          className="neu-raised rounded-[18px] p-4"
           aria-busy="true"
           aria-label="Loading live ball feed"
         >
-          {[1, 2, 3, 4, 5].map((n) => (
-            <div key={n} className="h-16 animate-pulse bg-[#E4ECF7]" />
-          ))}
+          <CricketLoader variant="bowling" label="Loading live commentary..." />
         </motion.div>
       ) : error ? (
         <motion.div
