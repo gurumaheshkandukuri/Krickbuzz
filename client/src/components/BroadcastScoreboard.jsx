@@ -5,21 +5,21 @@ import { MatchEventOverlay } from './MatchEventOverlay';
 
 function getBallCircleStyle(ball) {
   if (ball.isWicket) {
-    return 'bg-[#B91C1C] text-white font-bold neu-soft';
+    return 'bg-[#B91C1C] text-white font-bold';
   }
   if (ball.runs === 6) {
-    return 'bg-[#B45309] text-white font-bold neu-soft';
+    return 'bg-[#B45309] text-white font-bold';
   }
   if (ball.runs === 4) {
-    return 'bg-[#1D4ED8] text-white font-bold neu-soft';
+    return 'bg-[#1D4ED8] text-white font-bold';
   }
   if (ball.extraType === 'wide' || ball.extraType === 'noball') {
-    return 'neu-soft text-[#D97706] font-bold';
+    return 'bg-white border border-[#E2E8F0] text-[#D97706] font-bold';
   }
   if (ball.runs === 0 && ball.extras === 0) {
-    return 'neu-soft text-[#64748B] font-bold';
+    return 'bg-white border border-[#E2E8F0] text-[#64748B] font-bold';
   }
-  return 'neu-soft text-[#0F172A] font-bold';
+  return 'bg-white border border-[#E2E8F0] text-[#0F172A] font-bold';
 }
 
 function getBallLabel(ball) {
@@ -69,12 +69,12 @@ export function BroadcastScoreboard({
   }, [balls, match?.total_overs, scoreboard.currentInnings, scoreboard.legalBalls, scoreboard.runRate, scoreboard.runs]);
 
   return (
-    <section aria-label="Live match scoreboard" className="bg-[#E4EBF2] pt-2 pb-1 px-4">
-      <VelocityTiltCard className="max-w-6xl mx-auto neu-raised rounded-[18px]">
-        <div className="relative rounded-[18px] overflow-hidden">
+    <section aria-label="Live match scoreboard" className="bg-[#EEF2F6] pt-2 pb-1 px-4">
+      <VelocityTiltCard className="max-w-6xl mx-auto bg-white border border-[#D8E1EC] rounded-2xl shadow-none">
+        <div className="relative rounded-2xl overflow-hidden">
           <MatchEventOverlay flashEvent={flashEvent} />
           {/* Scoreboard Body */}
-          <div className="neu-hero-body px-4 sm:px-5 py-3 rounded-[18px]">
+          <div className="bg-white px-4 sm:px-5 py-3 rounded-2xl">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
               <div>
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
@@ -100,20 +100,16 @@ export function BroadcastScoreboard({
                         transition={{ duration: 0.16, ease: 'easeOut' }}
                         role="status"
                         aria-live="polite"
-                        className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#B45309] text-white text-[10px] font-mono-tabular font-extrabold tracking-wider uppercase"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#B45309] text-white text-[11px] font-mono-tabular font-bold tracking-wider uppercase"
                       >
-                        <motion.svg
-                          width="12"
-                          height="12"
-                          viewBox="0 0 16 16"
-                          fill="none"
-                          animate={{ y: [0, -2.5, 0] }}
+                        <motion.span
+                          animate={{ y: [0, -2, 0] }}
                           transition={{ duration: 0.55, repeat: Infinity, ease: 'easeInOut' }}
                           aria-hidden="true"
+                          className="relative inline-flex items-center justify-center w-2.5 h-2.5 rounded-full bg-[#B91C1C] border border-white/80 shrink-0"
                         >
-                          <circle cx="8" cy="8" r="6.5" fill="#B91C1C" stroke="#FFFFFF" strokeWidth="1" />
-                          <path d="M4 5.5C6.5 7 9.5 9 12 10.5" stroke="#FFFFFF" strokeWidth="1.1" strokeDasharray="1.5 1.5" />
-                        </motion.svg>
+                          <span className="w-1.5 h-[1px] bg-white/90 rotate-[-30deg]" />
+                        </motion.span>
                         <span>BALL IN THE AIR...</span>
                       </motion.span>
                     )}
@@ -148,7 +144,7 @@ export function BroadcastScoreboard({
                       </motion.span>
                     </AnimatePresence>
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-full neu-inset text-xs font-mono-tabular font-bold text-[#0284C7]">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#F4F7FA] border border-[#E2E8F0] text-xs font-mono-tabular font-bold text-[#0284C7]">
                     <motion.span
                       key={`ov-${scoreboard.overs}`}
                       initial={{ opacity: 0.4, y: 3 }}
@@ -160,7 +156,7 @@ export function BroadcastScoreboard({
                     </motion.span>{' '}
                     ov
                   </span>
-                  <span className="px-2.5 py-0.5 rounded-full neu-inset text-xs font-mono-tabular font-bold text-[#059669]">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#F4F7FA] border border-[#E2E8F0] text-xs font-mono-tabular font-bold text-[#059669]">
                     CRR{' '}
                     <motion.span
                       key={`crr-${scoreboard.runRate}`}
@@ -177,7 +173,7 @@ export function BroadcastScoreboard({
 
               {/* Tighter Horizontal "This Over" Track */}
               <div
-                className="flex items-center gap-1.5 overflow-x-auto neu-inset rounded-full px-3 py-1.5"
+                className="flex items-center gap-1.5 overflow-x-auto scrollbar-none bg-[#F4F7FA] border border-[#E2E8F0] rounded-full px-3 py-1.5"
                 aria-label="Current over deliveries"
               >
                 <span className="text-[10px] font-mono-tabular uppercase tracking-[0.08em] text-[#64748B] font-semibold mr-1 shrink-0">
@@ -256,7 +252,7 @@ export function BroadcastScoreboard({
                   transition={{ duration: 0.2, ease: 'easeOut' }}
                   role="status"
                   aria-live="assertive"
-                  className={`mt-2.5 px-3.5 py-1.5 rounded-[12px] text-xs font-bold tracking-wider uppercase flex items-center justify-between neu-soft text-white ${
+                  className={`mt-2.5 px-3.5 py-1.5 rounded-[12px] text-xs font-bold tracking-wider uppercase flex items-center justify-between text-white ${
                     flashEvent.kind === 'WICKET'
                       ? 'bg-[#E11D48]'
                       : flashEvent.kind === 'SIX'

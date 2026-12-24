@@ -92,7 +92,7 @@ export function MiniScorecard({ balls, currentInnings, loading = false, onSelect
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
-            className="max-w-6xl mx-auto neu-raised rounded-[18px]"
+            className="max-w-6xl mx-auto bg-white border border-[#D8E1EC] rounded-2xl shadow-none"
           >
             <CricketLoader variant="stadium" label="Connecting to stadium telemetry..." />
           </motion.div>
@@ -102,7 +102,7 @@ export function MiniScorecard({ balls, currentInnings, loading = false, onSelect
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
-            className="max-w-6xl mx-auto neu-raised rounded-[18px] overflow-hidden grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#0F172A]/[0.07]"
+            className="max-w-6xl mx-auto bg-white border border-[#D8E1EC] rounded-2xl shadow-none overflow-hidden grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#0F172A]/[0.07]"
           >
             {/* Batters Table */}
             <div className="px-4 py-2 overflow-x-auto min-w-0">

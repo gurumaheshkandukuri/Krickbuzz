@@ -9,7 +9,7 @@ function getOutcomeStyle(ball) {
     return {
       label: 'W',
       isHighlight: true,
-      badgeCls: 'bg-[#E11D48] text-white neu-soft',
+      badgeCls: 'bg-[#E11D48] text-white',
       rowCls: 'border-l-[3px] border-l-[#E11D48] bg-[#FCE8EC]/65 hover:bg-[#FCE8EC]',
     };
   }
@@ -17,7 +17,7 @@ function getOutcomeStyle(ball) {
     return {
       label: '6',
       isHighlight: true,
-      badgeCls: 'bg-[#D97706] text-white neu-soft',
+      badgeCls: 'bg-[#D97706] text-white',
       rowCls: 'border-l-[3px] border-l-[#D97706] bg-[#FEF3DC]/65 hover:bg-[#FEF3DC]',
     };
   }
@@ -25,7 +25,7 @@ function getOutcomeStyle(ball) {
     return {
       label: '4',
       isHighlight: true,
-      badgeCls: 'bg-[#0284C7] text-white neu-soft',
+      badgeCls: 'bg-[#0284C7] text-white',
       rowCls: 'border-l-[3px] border-l-[#0284C7] bg-[#E3F1FC]/65 hover:bg-[#E3F1FC]',
     };
   }
@@ -33,31 +33,31 @@ function getOutcomeStyle(ball) {
     return {
       label: 'Wd',
       isHighlight: false,
-      badgeCls: 'neu-soft text-[#D97706]',
-      rowCls: 'hover:bg-[#DCE6F5]/45',
+      badgeCls: 'bg-[#F4F7FA] border border-[#E2E8F0] text-[#D97706]',
+      rowCls: 'hover:bg-[#F4F7FA]',
     };
   }
   if (ball.extraType === 'noball') {
     return {
       label: 'Nb',
       isHighlight: false,
-      badgeCls: 'neu-soft text-[#D97706]',
-      rowCls: 'hover:bg-[#DCE6F5]/45',
+      badgeCls: 'bg-[#F4F7FA] border border-[#E2E8F0] text-[#D97706]',
+      rowCls: 'hover:bg-[#F4F7FA]',
     };
   }
   if (ball.runs === 0 && ball.extras === 0) {
     return {
       label: '•',
       isHighlight: false,
-      badgeCls: 'neu-soft text-[#64748B] font-bold',
-      rowCls: 'hover:bg-[#DCE6F5]/45',
+      badgeCls: 'bg-[#F4F7FA] border border-[#E2E8F0] text-[#64748B] font-bold',
+      rowCls: 'hover:bg-[#F4F7FA]',
     };
   }
   return {
     label: String(ball.totalRuns ?? ball.runs ?? 0),
     isHighlight: false,
-    badgeCls: 'neu-soft text-[#0F172A] font-bold',
-    rowCls: 'hover:bg-[#DCE6F5]/45',
+    badgeCls: 'bg-[#F4F7FA] border border-[#E2E8F0] text-[#0F172A] font-bold',
+    rowCls: 'hover:bg-[#F4F7FA]',
   };
 }
 
@@ -137,7 +137,7 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
-          className="neu-raised rounded-[18px] p-4"
+          className="bg-white border border-[#D8E1EC] rounded-2xl shadow-none p-4"
           aria-busy="true"
           aria-label="Loading live ball feed"
         >
@@ -149,13 +149,13 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
           initial={{ opacity: 0, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
           role="alert"
-          className="p-6 rounded-[18px] neu-raised text-center space-y-3"
+          className="p-6 bg-white border border-[#D8E1EC] rounded-2xl shadow-none text-center space-y-3"
         >
           <p className="text-xs font-semibold text-[#E11D48]">{error}</p>
           <button
             type="button"
             onClick={onRetry}
-            className="px-4 py-2 rounded-[12px] neu-soft text-xs font-bold text-[#1D4ED8] hover:text-[#0F172A]"
+            className="px-4 py-2 rounded-[12px] bg-[#F4F7FA] border border-[#E2E8F0] text-xs font-bold text-[#1D4ED8] hover:text-[#0F172A]"
           >
             Retry Connection
           </button>
@@ -165,7 +165,7 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
           key="feed-empty"
           initial={{ opacity: 0, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
-          className="p-8 rounded-[18px] neu-raised text-center"
+          className="p-8 bg-white border border-[#D8E1EC] rounded-2xl shadow-none text-center"
         >
           <p className="text-sm font-bold text-[#0F172A]">Match feed is standing by</p>
           <p className="mt-1 text-xs text-[#475569]">
@@ -184,7 +184,7 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
           {inningsSummary && Array.isArray(inningsSummary.highlights) && (
             <section
               aria-label={`Innings ${inningsSummary.innings} Summary`}
-              className="rounded-[18px] neu-raised overflow-hidden"
+              className="bg-white border border-[#D8E1EC] rounded-2xl shadow-none overflow-hidden"
             >
               <div className="px-4 py-2 bg-[#FEF3DC] border-b border-[#0F172A]/[0.07] flex items-center justify-between">
                 <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#B45309] inline-flex items-center gap-1.5">
@@ -212,10 +212,10 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
           )}
 
           {/* Single Grouped Raised Sheet with Quick Filter Pills + Search Expand + Over Dividers */}
-          <div className="neu-raised rounded-[18px] overflow-hidden">
+          <div className="bg-white border border-[#D8E1EC] rounded-2xl shadow-none overflow-hidden">
             {/* Compact Filter Bar */}
             <div className="px-4 py-2 border-b border-[#0F172A]/[0.07] flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1 overflow-x-auto" role="group" aria-label="Commentary quick filters">
+              <div className="flex items-center gap-1 overflow-x-auto scrollbar-none" role="group" aria-label="Commentary quick filters">
                 {QUICK_FILTERS.map((f) => (
                   <button
                     key={f.id}
@@ -224,7 +224,7 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
                     className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.06em] transition-colors shrink-0 ${
                       quickFilter === f.id
                         ? 'bg-[#1D4ED8] text-white'
-                        : 'neu-inset text-[#475569] hover:text-[#0F172A]'
+                        : 'bg-[#F4F7FA] border border-[#E2E8F0] text-[#475569] hover:text-[#0F172A]'
                     }`}
                   >
                     {f.label}
@@ -246,7 +246,7 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
                       onChange={(e) => setFilterQuery(e.target.value)}
                       placeholder="Filter player, 4, 6, W..."
                       aria-label="Filter deliveries by player or outcome"
-                      className="px-2.5 py-1 rounded-[10px] neu-inset text-[11px] text-[#0F172A] placeholder-[#64748B]"
+                      className="px-2.5 py-1 rounded-[10px] bg-[#F4F7FA] border border-[#E2E8F0] text-[11px] text-[#0F172A] placeholder-[#64748B]"
                       autoFocus
                     />
                   )}
@@ -263,7 +263,7 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
                     }
                   }}
                   aria-label={searchOpen ? 'Close delivery filter' : 'Filter deliveries'}
-                  className="p-1.5 rounded-full neu-soft text-[#475569] hover:text-[#1D4ED8] transition-colors active:scale-95"
+                  className="p-1.5 rounded-full bg-[#F4F7FA] border border-[#E2E8F0] text-[#475569] hover:text-[#1D4ED8] transition-colors active:scale-95"
                 >
                   {searchOpen ? <X className="w-3.5 h-3.5" /> : <Search className="w-3.5 h-3.5" />}
                 </button>

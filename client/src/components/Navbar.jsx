@@ -14,7 +14,6 @@ import {
   MessageCircleQuestion,
   MessageSquare,
   Play,
-  Radio,
   RefreshCw,
   Trophy,
   Users,
@@ -121,13 +120,12 @@ export function Navbar({
       <header className="sticky top-0 z-40 w-full bg-[#0F2957] text-white shadow-md">
         <div className="max-w-6xl mx-auto px-3 sm:px-4">
           <div className="h-12 lg:h-14 flex items-center justify-between gap-2">
-            {/* Left: Wordmark + Live Match Pill */}
+            {/* Left: Wordmark + Live Match Pill (pill hidden on mobile) */}
             <div className="flex items-center gap-2 min-w-0 shrink-0">
-              <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold tracking-[0.08em] uppercase text-white whitespace-nowrap">
-                <Radio className="w-4 h-4 text-[#38BDF8] shrink-0" />
+              <span className="inline-flex items-center text-sm font-extrabold tracking-[0.08em] uppercase text-white whitespace-nowrap">
                 KRIKBUZZ
               </span>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#1B3A70] text-[10px] font-mono-tabular font-bold text-[#E2E8F0] whitespace-nowrap">
+              <span className="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#1B3A70] text-[10px] font-mono-tabular font-bold text-[#E2E8F0] whitespace-nowrap">
                 <span
                   className={`w-1.5 h-1.5 rounded-full ${
                     isSimOffline
@@ -278,12 +276,12 @@ export function Navbar({
                 type="button"
                 onClick={onToggleWicketAlerts}
                 aria-label={wicketAlertsEnabled ? 'Disable wicket alerts' : 'Enable wicket alerts'}
-                className="lg:hidden p-1.5 rounded-full bg-[#1B3A70] text-white hover:bg-[#234888] transition-colors"
+                className="lg:hidden p-1.5 rounded-full text-white/80 hover:text-white hover:bg-white/10 transition-colors"
               >
                 {wicketAlertsEnabled ? (
-                  <Bell className="w-3.5 h-3.5 text-[#34D399]" />
+                  <Bell className="w-4 h-4 text-[#34D399]" />
                 ) : (
-                  <BellOff className="w-3.5 h-3.5 text-white/75" />
+                  <BellOff className="w-4 h-4 text-white/80" />
                 )}
               </button>
 
@@ -358,7 +356,7 @@ export function Navbar({
                 <button
                   type="button"
                   onClick={onOpenAuth}
-                  className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-[10px] bg-[#1D4ED8] text-white text-[11px] font-bold hover:bg-[#2563EB] transition-colors active:scale-[0.98] whitespace-nowrap"
+                  className="inline-flex items-center gap-1 px-3 py-1 rounded-full border border-white/25 text-white text-[11px] font-semibold hover:bg-white/10 transition-colors active:scale-[0.98] whitespace-nowrap"
                 >
                   <LogIn className="w-3.5 h-3.5" />
                   <span>Sign In</span>
@@ -389,7 +387,7 @@ export function Navbar({
       {/* Mobile Bottom Navigation Bar (< lg) */}
       <nav
         aria-label="Mobile bottom navigation"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0F2957] text-white border-t border-white/10 shadow-[0_-4px_16px_rgba(15,23,42,0.22)]"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 pb-[env(safe-area-inset-bottom)]"
         ref={moreMenuRef}
       >
         <AnimatePresence>
@@ -400,7 +398,7 @@ export function Navbar({
               exit={{ opacity: 0, y: 12, scale: 0.96 }}
               transition={{ duration: 0.16, ease: 'easeOut' }}
               style={{ transformOrigin: 'bottom right' }}
-              className="absolute bottom-16 right-3 w-56 rounded-[16px] neu-raised bg-[#E4ECF7] p-2 text-[#0F172A] shadow-xl z-50"
+              className="absolute bottom-16 right-3 w-56 rounded-2xl bg-white border border-[#D8E1EC] p-2 text-[#0F172A] shadow-lg z-50"
             >
               <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[#64748B]">
                 Match Features
@@ -418,16 +416,16 @@ export function Navbar({
                     }}
                     className={`w-full px-2.5 py-2 rounded-[10px] text-left text-xs font-bold inline-flex items-center gap-2 transition-colors ${
                       active
-                        ? 'bg-[#1D4ED8] text-white'
-                        : 'text-[#0F172A] hover:bg-[#D8E2F0]'
+                        ? 'bg-[#0F2957] text-white'
+                        : 'text-[#0F172A] hover:bg-[#F4F7FA]'
                     }`}
                   >
-                    <Icon className="w-4 h-4 shrink-0" />
+                    <Icon className="w-4 h-4 shrink-0" strokeWidth={2.2} />
                     <span>{item.label}</span>
                   </button>
                 );
               })}
-              <div className="mt-1 pt-1 border-t border-[#0F172A]/[0.08]">
+              <div className="mt-1 pt-1 border-t border-[#E2E8F0]">
                 <button
                   type="button"
                   disabled={isSimOffline}
@@ -458,11 +456,17 @@ export function Navbar({
                   onSelectMobileView(item.id);
                 }}
                 aria-current={active ? 'page' : undefined}
-                className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition-colors ${
-                  active ? 'text-[#38BDF8]' : 'text-white/70 hover:text-white'
+                className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors ${
+                  active ? 'text-[#0F2957]' : 'text-slate-500 hover:text-[#0F2957]'
                 }`}
               >
-                <Icon className="w-4 h-4" />
+                <span
+                  className={`inline-flex items-center justify-center rounded-full px-3 py-0.5 transition-colors ${
+                    active ? 'bg-[#0F2957]/10 text-[#0F2957]' : ''
+                  }`}
+                >
+                  <Icon className="w-4 h-4" strokeWidth={2.2} />
+                </span>
                 <span>{item.label}</span>
               </button>
             );
@@ -471,11 +475,17 @@ export function Navbar({
             type="button"
             onClick={() => setMobileMoreOpen((v) => !v)}
             aria-expanded={mobileMoreOpen}
-            className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition-colors ${
-              mobileMoreOpen || isMoreActive ? 'text-[#38BDF8]' : 'text-white/70 hover:text-white'
+            className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors ${
+              mobileMoreOpen || isMoreActive ? 'text-[#0F2957]' : 'text-slate-500 hover:text-[#0F2957]'
             }`}
           >
-            <LayoutGrid className="w-4 h-4" />
+            <span
+              className={`inline-flex items-center justify-center rounded-full px-3 py-0.5 transition-colors ${
+                mobileMoreOpen || isMoreActive ? 'bg-[#0F2957]/10 text-[#0F2957]' : ''
+              }`}
+            >
+              <LayoutGrid className="w-4 h-4" strokeWidth={2.2} />
+            </span>
             <span>More</span>
           </button>
         </div>
