@@ -382,22 +382,7 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
                     (prevBall.over !== ball.over || prevBall.innings !== ball.innings);
                   const overSummary = overTotals.get(`${ball.innings}-${ball.over}`);
 
-                  const visibleBalls = useMemo(
-    () => filtered.slice(0, visibleCount),
-    [filtered, visibleCount]
-  );
-
-  const visibleOvers = useMemo(
-    () => overRows.slice(0, visibleCount),
-    [overRows, visibleCount]
-  );
-
-  const totalItems = quickFilter === 'overs' ? overRows.length : filtered.length;
-  const shownCount = Math.min(visibleCount, totalItems);
-  const hasMore = totalItems > visibleCount;
-  const canShowLess = totalItems > 5 && (visibleCount === Infinity || visibleCount > 10);
-
-  return (
+                  return (
                     <React.Fragment key={ball.seq}>
                       {isNewOverGroup && overSummary && (
                         <div className="px-4 py-1.5 bg-[#D8E2F0]/80 flex items-center justify-between text-[10px] font-mono-tabular font-semibold uppercase tracking-[0.08em] text-[#475569]">
