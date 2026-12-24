@@ -715,6 +715,15 @@ export default function App() {
             isOpen={authModalOpen}
             onClose={() => setAuthModalOpen(false)}
             onAuthSuccess={handleAuthSuccess}
+            liveScoreText={
+              scoreboard.legalBalls > 0 || scoreboard.runs > 0
+                ? `${
+                    scoreboard.currentInnings === 2
+                      ? match?.team_b_short || 'AUS'
+                      : match?.team_a_short || 'IND'
+                  } ${scoreboard.runs}/${scoreboard.wickets} · ${scoreboard.overs} ov`
+                : ''
+            }
           />
         )}
         {selectedPlayer && (
