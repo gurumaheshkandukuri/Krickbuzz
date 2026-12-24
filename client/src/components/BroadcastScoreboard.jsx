@@ -1,25 +1,27 @@
 import React, { useMemo } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { VelocityTiltCard } from './MotionPrimitives';
 import { MatchEventOverlay } from './MatchEventOverlay';
+import { Odometer } from './Odometer';
+import { EventStage } from './EventStage';
 
 function getBallCircleStyle(ball) {
   if (ball.isWicket) {
-    return 'bg-[#B91C1C] text-white font-bold';
+    return 'bg-[#B0102D] text-white font-bold';
   }
   if (ball.runs === 6) {
-    return 'bg-[#B45309] text-white font-bold';
+    return 'bg-[#F2B21B] text-[#7A4F00] font-bold';
   }
   if (ball.runs === 4) {
-    return 'bg-[#1D4ED8] text-white font-bold';
+    return 'bg-[#1D4FC4] text-white font-bold';
   }
   if (ball.extraType === 'wide' || ball.extraType === 'noball') {
-    return 'bg-white border border-[#E2E8F0] text-[#D97706] font-bold';
+    return 'bg-[#F4F7FB] border border-[#66758F]/30 text-[#874300] font-bold';
   }
   if (ball.runs === 0 && ball.extras === 0) {
-    return 'bg-white border border-[#E2E8F0] text-[#64748B] font-bold';
+    return 'bg-[#F4F7FB] border border-[#66758F]/30 text-[#45536B] font-bold';
   }
-  return 'bg-white border border-[#E2E8F0] text-[#0F172A] font-bold';
+  return 'bg-[#F4F7FB] border border-[#66758F]/30 text-[#101B2E] font-bold';
 }
 
 function getBallLabel(ball) {
@@ -69,202 +71,126 @@ export function BroadcastScoreboard({
   }, [balls, match?.total_overs, scoreboard.currentInnings, scoreboard.legalBalls, scoreboard.runRate, scoreboard.runs]);
 
   return (
-    <section aria-label="Live match scoreboard" className="bg-[#EEF2F6] pt-2 pb-1 px-4">
-      <VelocityTiltCard className="max-w-6xl mx-auto bg-white border border-[#D8E1EC] rounded-2xl shadow-none">
+    <section aria-label="Live match scoreboard" className="bg-[#E8EDF4] pt-2 pb-1 px-4">
+      <VelocityTiltCard className="max-w-6xl mx-auto neu-raised rounded-2xl">
         <div className="relative rounded-2xl overflow-hidden">
           <MatchEventOverlay flashEvent={flashEvent} />
           {/* Scoreboard Body */}
-          <div className="bg-white px-4 sm:px-5 py-3 rounded-2xl">
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-              <div>
+          <div className="bg-[#F4F7FB] px-4 sm:px-5 py-3 rounded-2xl">
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+              {/* Left: Team & Odometer Score */}
+              <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold font-mono-tabular uppercase bg-[#1D4ED8] text-white">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold font-score uppercase bg-[#1D4FC4] text-white">
                     {teamA}
                   </span>
-                  <span className="text-[10px] font-mono-tabular font-semibold text-[#64748B]">
+                  <span className="text-[10px] font-score font-semibold text-[#45536B]">
                     VS
                   </span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold font-mono-tabular uppercase bg-[#D97706] text-white">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold font-score uppercase bg-[#F2B21B] text-[#7A4F00]">
                     {teamB}
                   </span>
-                  <span className="text-[11px] text-[#475569] font-semibold ml-1">
+                  <span className="text-[11px] text-[#45536B] font-semibold ml-1">
                     {inningsLabel} · {activeTeam} batting
                   </span>
-                  <AnimatePresence>
-                    {ballStatus === 'in_air' && (
-                      <motion.span
-                        key="ball-in-air"
-                        initial={{ opacity: 0, scale: 0.9 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.9 }}
-                        transition={{ duration: 0.16, ease: 'easeOut' }}
-                        role="status"
-                        aria-live="polite"
-                        className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#B45309] text-white text-[11px] font-mono-tabular font-bold tracking-wider uppercase"
-                      >
-                        <motion.span
-                          animate={{ y: [0, -2, 0] }}
-                          transition={{ duration: 0.55, repeat: Infinity, ease: 'easeInOut' }}
-                          aria-hidden="true"
-                          className="relative inline-flex items-center justify-center w-2.5 h-2.5 rounded-full bg-[#B91C1C] border border-white/80 shrink-0"
-                        >
-                          <span className="w-1.5 h-[1px] bg-white/90 rotate-[-30deg]" />
-                        </motion.span>
-                        <span>BALL IN THE AIR...</span>
-                      </motion.span>
-                    )}
-                  </AnimatePresence>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <span className="text-3xl sm:text-4xl font-bold tracking-tight font-mono-tabular text-[#0F172A] inline-flex items-baseline">
+                  <span className="text-4xl sm:text-[42px] font-bold tracking-tight font-score text-[#101B2E] inline-flex items-baseline leading-none">
                     <span className="mr-2">{activeTeam}</span>
-                    <AnimatePresence mode="popLayout" initial={false}>
-                      <motion.span
-                        key={`runs-${scoreboard.runs}`}
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
+                    <Odometer value={scoreboard.runs} />
+                    <span className="text-[#B0102D] inline-flex items-baseline">
+                      /
+                      <Odometer value={scoreboard.wickets} />
+                    </span>
+                  </span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#DCE3ED] border border-[#66758F]/25 text-xs font-score font-bold text-[#1D4FC4]">
+                    <Odometer value={scoreboard.overs} /> ov
+                  </span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#DCE3ED] border border-[#66758F]/25 text-xs font-score font-bold text-[#0A6637]">
+                    CRR <Odometer value={scoreboard.runRate} />
+                  </span>
+                </div>
+
+                {/* Horizontal "This Over" Track */}
+                <div
+                  className="mt-2.5 inline-flex max-w-full items-center gap-1.5 overflow-x-auto no-scrollbar bg-[#DCE3ED] border border-[#66758F]/25 rounded-full px-3 py-1.5"
+                  aria-label="Current over deliveries"
+                >
+                  <span className="text-[10px] font-score uppercase tracking-[0.08em] text-[#45536B] font-bold mr-1 shrink-0">
+                    THIS OVER
+                  </span>
+                  {currentOverBalls.length === 0 ? (
+                    <span className="text-[11px] font-score text-[#45536B]">
+                      Waiting...
+                    </span>
+                  ) : (
+                    currentOverBalls.map((b) => (
+                      <m.span
+                        key={b.seq}
+                        initial={{ scale: 0.78, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
                         transition={{ duration: 0.18, ease: 'easeOut' }}
-                        className="inline-block"
+                        className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-score shrink-0 ${getBallCircleStyle(
+                          b
+                        )}`}
+                        title={`${b.over}.${b.ballInOver} · ${b.batsman} vs ${b.bowler}`}
                       >
-                        {scoreboard.runs}
-                      </motion.span>
-                    </AnimatePresence>
-                    <AnimatePresence mode="popLayout" initial={false}>
-                      <motion.span
-                        key={`wkts-${scoreboard.wickets}`}
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.18, ease: 'easeOut' }}
-                        className="text-[#E11D48] inline-block"
-                      >
-                        /{scoreboard.wickets}
-                      </motion.span>
-                    </AnimatePresence>
-                  </span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#F4F7FA] border border-[#E2E8F0] text-xs font-mono-tabular font-bold text-[#0284C7]">
-                    <motion.span
-                      key={`ov-${scoreboard.overs}`}
-                      initial={{ opacity: 0.4, y: 3 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.18 }}
-                      className="inline-block"
-                    >
-                      {scoreboard.overs}
-                    </motion.span>{' '}
-                    ov
-                  </span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#F4F7FA] border border-[#E2E8F0] text-xs font-mono-tabular font-bold text-[#059669]">
-                    CRR{' '}
-                    <motion.span
-                      key={`crr-${scoreboard.runRate}`}
-                      initial={{ opacity: 0.4, y: 3 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.18 }}
-                      className="inline-block"
-                    >
-                      {scoreboard.runRate}
-                    </motion.span>
-                  </span>
+                        {getBallLabel(b)}
+                      </m.span>
+                    ))
+                  )}
                 </div>
               </div>
 
-              {/* Tighter Horizontal "This Over" Track */}
-              <div
-                className="flex items-center gap-1.5 overflow-x-auto scrollbar-none bg-[#F4F7FA] border border-[#E2E8F0] rounded-full px-3 py-1.5"
-                aria-label="Current over deliveries"
-              >
-                <span className="text-[10px] font-mono-tabular uppercase tracking-[0.08em] text-[#64748B] font-semibold mr-1 shrink-0">
-                  THIS OVER
-                </span>
-                {currentOverBalls.length === 0 ? (
-                  <span className="text-[11px] font-mono-tabular text-[#64748B]">
-                    Waiting...
-                  </span>
-                ) : (
-                  currentOverBalls.map((b) => (
-                    <motion.span
-                      key={b.seq}
-                      initial={{ scale: 0.78, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      transition={{ duration: 0.18, ease: 'easeOut' }}
-                      className={`inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-mono-tabular shrink-0 ${getBallCircleStyle(
-                        b
-                      )}`}
-                      title={`${b.over}.${b.ballInOver} · ${b.batsman} vs ${b.bowler}`}
-                    >
-                      {getBallLabel(b)}
-                    </motion.span>
-                  ))
-                )}
+              {/* Right: Fixed 160x96 Broadcast Event Stage */}
+              <div className="flex items-center justify-end shrink-0">
+                <EventStage
+                  ballStatus={ballStatus}
+                  flashEvent={flashEvent}
+                  innings={scoreboard.currentInnings}
+                />
               </div>
             </div>
 
             {/* Compact Match Context Strip */}
-            <div className="mt-2 pt-1.5 border-t border-[#0F172A]/[0.07] flex flex-wrap items-center gap-x-3 sm:gap-x-5 gap-y-1 text-[11px]">
+            <div className="mt-2.5 pt-2 border-t border-[#66758F]/20 flex flex-wrap items-center gap-x-3 sm:gap-x-5 gap-y-1 text-[11px]">
               {chaseInfo ? (
-                <span className="text-[#1D4ED8] font-bold uppercase tracking-[0.06em] text-[10px]">
+                <span className="text-[#1D4FC4] font-bold uppercase tracking-[0.06em] text-[10px]">
                   Need{' '}
-                  <strong className="font-mono-tabular text-xs text-[#E11D48]">
+                  <strong className="font-score text-xs text-[#B0102D]">
                     {chaseInfo.needed}
                   </strong>{' '}
                   in{' '}
-                  <strong className="font-mono-tabular text-xs text-[#0F172A]">
+                  <strong className="font-score text-xs text-[#101B2E]">
                     {chaseInfo.ballsLeft}b
                   </strong>{' '}
                   · RRR{' '}
-                  <strong className="font-mono-tabular text-xs text-[#059669]">
+                  <strong className="font-score text-xs text-[#0A6637]">
                     {chaseInfo.rrr}
                   </strong>
                 </span>
               ) : (
-                <span className="text-[#64748B] font-semibold uppercase tracking-[0.06em] text-[10px]">
+                <span className="text-[#45536B] font-semibold uppercase tracking-[0.06em] text-[10px]">
                   Projected (20 ov):{' '}
-                  <strong className="font-mono-tabular text-xs text-[#0F172A]">
+                  <strong className="font-score text-xs text-[#101B2E]">
                     {projectedScore > 0 ? projectedScore : '--'}
                   </strong>
                 </span>
               )}
-              <span className="text-[#64748B] font-semibold uppercase tracking-[0.06em] text-[10px]">
+              <span className="text-[#45536B] font-semibold uppercase tracking-[0.06em] text-[10px]">
                 Last 12 Balls:{' '}
-                <strong className="font-mono-tabular text-xs text-[#0284C7]">
+                <strong className="font-score text-xs text-[#1D4FC4]">
                   {last12Runs} runs
                 </strong>
               </span>
-              <span className="text-[#64748B] font-semibold uppercase tracking-[0.06em] text-[10px]">
+              <span className="text-[#45536B] font-semibold uppercase tracking-[0.06em] text-[10px]">
                 Extras:{' '}
-                <strong className="font-mono-tabular text-xs text-[#0F172A]">
+                <strong className="font-score text-xs text-[#101B2E]">
                   {totalExtras}
                 </strong>
               </span>
             </div>
-
-            {/* Event Ticker Banner */}
-            <AnimatePresence>
-              {flashEvent && (
-                <motion.div
-                  key={`flash-${flashEvent.seq}`}
-                  initial={{ opacity: 0, y: -8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.2, ease: 'easeOut' }}
-                  role="status"
-                  aria-live="assertive"
-                  className={`mt-2.5 px-3.5 py-1.5 rounded-[12px] text-xs font-bold tracking-wider uppercase flex items-center justify-between text-white ${
-                    flashEvent.kind === 'WICKET'
-                      ? 'bg-[#E11D48]'
-                      : flashEvent.kind === 'SIX'
-                        ? 'bg-[#D97706]'
-                        : 'bg-[#0284C7]'
-                  }`}
-                >
-                  <span>{flashEvent.label}</span>
-                  <span className="font-mono-tabular text-[11px] opacity-90">seq #{flashEvent.seq}</span>
-                </motion.div>
-              )}
-            </AnimatePresence>
           </div>
         </div>
       </VelocityTiltCard>

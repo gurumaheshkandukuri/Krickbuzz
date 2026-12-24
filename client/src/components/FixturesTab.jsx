@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { Calendar, MapPin, Trophy } from 'lucide-react';
 import { ACTIVE_SERIES, UPCOMING_FIXTURES } from '../lib/fixturesData';
 
@@ -48,7 +48,7 @@ export function FixturesTab() {
       </section>
 
       {/* Upcoming Fixtures Sheet */}
-      <motion.section
+      <m.section
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.22, ease: 'easeOut' }}
@@ -110,7 +110,7 @@ export function FixturesTab() {
             </article>
           ))}
         </div>
-      </motion.section>
+      </m.section>
     </div>
   );
 }

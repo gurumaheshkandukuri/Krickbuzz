@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { CheckCircle2, Lock, Trophy } from 'lucide-react';
 import { submitPrediction } from '../lib/api';
 
@@ -215,7 +215,7 @@ export function PredictTab({
               </thead>
               <tbody className="divide-y divide-[#0F172A]/[0.07] text-xs">
                 {leaderboard.map((row, idx) => (
-                  <motion.tr
+                  <m.tr
                     key={row.userId}
                     layout
                     transition={{ duration: 0.22, ease: 'easeOut' }}
@@ -239,7 +239,7 @@ export function PredictTab({
                     <td className="py-2 pl-2 text-right font-mono-tabular font-bold text-[#059669]">
                       {row.points}
                     </td>
-                  </motion.tr>
+                  </m.tr>
                 ))}
               </tbody>
             </table>

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { computeInningsScorecard } from '../lib/cricketData';
 
 export function ScorecardTab({ balls, currentInnings = 1, onSelectPlayer }) {
@@ -144,7 +144,7 @@ export function ScorecardTab({ balls, currentInnings = 1, onSelectPlayer }) {
 
       {/* Fall of Wickets */}
       {sc.fallOfWickets.length > 0 && (
-        <motion.section
+        <m.section
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
@@ -165,11 +165,11 @@ export function ScorecardTab({ balls, currentInnings = 1, onSelectPlayer }) {
               </span>
             ))}
           </div>
-        </motion.section>
+        </m.section>
       )}
 
       {/* Bowling Table */}
-      <motion.section
+      <m.section
         initial={{ opacity: 0, y: 16 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.15 }}
@@ -235,7 +235,7 @@ export function ScorecardTab({ balls, currentInnings = 1, onSelectPlayer }) {
             </tbody>
           </table>
         </div>
-      </motion.section>
+      </m.section>
     </div>
   );
 }

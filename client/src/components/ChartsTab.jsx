@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { History, Radio, RotateCcw, Sliders } from 'lucide-react';
 import {
   computeChartsData,
@@ -83,12 +83,12 @@ export function ChartsTab({ balls, scoreboard, currentInnings = 1, totalOvers = 
         </div>
 
         <div className="h-3 rounded-full neu-inset overflow-hidden flex">
-          <motion.div
+          <m.div
             animate={{ width: `${charts.winProbability.ind}%` }}
             transition={{ duration: 0.45, ease: 'easeOut' }}
             className="h-full bg-[#1D4ED8]"
           />
-          <motion.div
+          <m.div
             animate={{ width: `${charts.winProbability.aus}%` }}
             transition={{ duration: 0.45, ease: 'easeOut' }}
             className="h-full bg-[#D97706]"
@@ -419,7 +419,7 @@ export function ChartsTab({ balls, scoreboard, currentInnings = 1, totalOvers = 
           </div>
         </section>
 
-        <motion.section
+        <m.section
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
@@ -459,11 +459,11 @@ export function ChartsTab({ balls, scoreboard, currentInnings = 1, totalOvers = 
               ))}
             </ul>
           )}
-        </motion.section>
+        </m.section>
       </div>
 
       {/* Manhattan Chart (Runs per Over) */}
-      <motion.section
+      <m.section
         initial={{ opacity: 0, y: 16 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.15 }}
@@ -518,10 +518,10 @@ export function ChartsTab({ balls, scoreboard, currentInnings = 1, totalOvers = 
             </svg>
           </div>
         )}
-      </motion.section>
+      </m.section>
 
       {/* Worm Chart (Cumulative Runs) */}
-      <motion.section
+      <m.section
         initial={{ opacity: 0, y: 16 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.15 }}
@@ -562,7 +562,7 @@ export function ChartsTab({ balls, scoreboard, currentInnings = 1, totalOvers = 
             />
           )}
         </svg>
-      </motion.section>
+      </m.section>
     </div>
   );
 }

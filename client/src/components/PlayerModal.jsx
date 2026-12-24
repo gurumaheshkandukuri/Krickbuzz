@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m } from 'framer-motion';
 import { X } from 'lucide-react';
 import { getPlayerProfile } from '../lib/playersData';
 
@@ -80,7 +80,7 @@ export function PlayerModal({ playerName, balls = [], onClose }) {
   return (
     <AnimatePresence>
       {playerName && profile && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -91,7 +91,7 @@ export function PlayerModal({ playerName, balls = [], onClose }) {
           aria-modal="true"
           aria-label={`${playerName} player profile`}
         >
-          <motion.div
+          <m.div
             initial={{ opacity: 0, scale: 0.94, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 10 }}
@@ -245,8 +245,8 @@ export function PlayerModal({ playerName, balls = [], onClose }) {
                 )}
               </div>
             </div>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

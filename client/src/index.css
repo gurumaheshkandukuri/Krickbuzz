@@ -1,27 +1,42 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Source Sans 3 Variable", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-score: "Barlow Semi Condensed", "Arial Narrow", sans-serif;
+}
+
 :root {
-  --bg-canvas: #EEF2F6;
-  --bg-surface: #FFFFFF;
-  --text-primary: #0F172A;
-  --text-secondary: #475569;
-  --text-muted: #64748B;
-  --accent-live: #0B6B45;
-  --accent-brand: #1D4ED8;
-  --accent-wicket: #B91C1C;
-  --accent-four: #1D4ED8;
-  --accent-six: #B45309;
+  --bg-canvas: #E8EDF4;
+  --bg-raised: #F4F7FB;
+  --bg-well: #DCE3ED;
+  --border-edge: #66758F;
+  --text-ink: #101B2E;
+  --text-muted: #45536B;
+  --brand-navy: #0F2957;
+  --accent-live: #0A6637;
+  --accent-four: #1D4FC4;
+  --accent-wicket: #B0102D;
+  --accent-six: #7A4F00;
+  --fill-six: #F2B21B;
+  --accent-air: #874300;
+  --fill-air: #FFB224;
 }
 
 html,
 body {
-  background-color: #EEF2F6;
-  color: #0F172A;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: #E8EDF4;
+  color: #101B2E;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.font-score {
+  font-family: var(--font-score);
+  font-variant-numeric: tabular-nums;
 }
 
 .font-mono-tabular {
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-score);
   font-variant-numeric: tabular-nums;
 }
 
@@ -29,43 +44,50 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Flat CREX/FotMob Light Card System */
+/* Light Soft-UI Surface System (static shadows only, never animated) */
 @layer components {
   .neu-raised {
-    background-color: #FFFFFF;
-    border: 1px solid #D8E1EC;
-    box-shadow: none;
+    background-color: #F4F7FB;
+    border: 1px solid rgba(102, 117, 143, 0.28);
+    box-shadow: 0 1px 2px rgba(16, 27, 46, 0.04);
   }
 
   .neu-soft {
-    background-color: #FFFFFF;
-    border: 1px solid #D8E1EC;
+    background-color: #F4F7FB;
+    border: 1px solid rgba(102, 117, 143, 0.24);
     box-shadow: none;
   }
 
   .neu-inset {
-    background-color: #F4F7FA;
-    border: 1px solid #E2E8F0;
+    background-color: #DCE3ED;
+    border: 1px solid rgba(102, 117, 143, 0.26);
     box-shadow: none;
   }
 
   .neu-hero-body {
-    background-color: #FFFFFF;
+    background-color: #F4F7FB;
   }
 }
 
-.scrollbar-none {
+.scrollbar-none,
+.no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
 
-.scrollbar-none::-webkit-scrollbar {
+.scrollbar-none::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+.commentary-row-virtual {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 64px;
 }
 
 /* WCAG keyboard focus visibility */
 :focus-visible {
-  outline: 2px solid #1D4ED8;
+  outline: 2px solid #1D4FC4;
   outline-offset: 2px;
 }
 

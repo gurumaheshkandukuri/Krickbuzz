@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { scaleLinear } from 'd3-scale';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 
 const PITCH_LENGTH_M = 20.12;
 const PITCH_HALF_WIDTH_M = 1.525;
@@ -555,7 +555,7 @@ export function PitchMapCard({ balls = [], currentInnings = 1 }) {
                   }}
                 >
                   {isLatest && (
-                    <motion.circle
+                    <m.circle
                       cx={x}
                       cy={y}
                       r={10}
@@ -581,7 +581,7 @@ export function PitchMapCard({ balls = [], currentInnings = 1 }) {
                   )}
 
                   {isLatest ? (
-                    <motion.g
+                    <m.g
                       initial={{ scale: 0, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
                       transition={{ type: 'spring', stiffness: 420, damping: 24 }}
@@ -606,7 +606,7 @@ export function PitchMapCard({ balls = [], currentInnings = 1 }) {
                       >
                         {label}
                       </text>
-                    </motion.g>
+                    </m.g>
                   ) : (
                     <g>
                       <circle

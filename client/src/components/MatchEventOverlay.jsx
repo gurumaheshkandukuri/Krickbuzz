@@ -1,5 +1,5 @@
 import React from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, m, useReducedMotion } from 'framer-motion';
 
 function FlatCricketBall({ size = 28 }) {
   return (
@@ -38,7 +38,7 @@ export function MatchEventOverlay({ flashEvent }) {
   return (
     <AnimatePresence>
       {flashEvent && (
-        <motion.div
+        <m.div
           key={`overlay-${flashEvent.seq}-${flashEvent.kind}`}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -49,15 +49,15 @@ export function MatchEventOverlay({ flashEvent }) {
         >
           {flashEvent.kind === 'SIX' && (
             <div className="relative w-full h-full flex items-center justify-center">
-              <motion.div
+              <m.div
                 initial={{ scale: 0.4, y: 24, rotate: 0, opacity: 0.9 }}
                 animate={{ scale: 1.8, y: -12, rotate: 180, opacity: 0 }}
                 transition={{ duration: 0.95, ease: 'easeOut' }}
                 className="absolute"
               >
                 <FlatCricketBall size={34} />
-              </motion.div>
-              <motion.div
+              </m.div>
+              <m.div
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.92, opacity: 0 }}
@@ -65,14 +65,14 @@ export function MatchEventOverlay({ flashEvent }) {
                 className="px-4 py-1.5 rounded-[12px] bg-[#B45309] text-white font-mono-tabular font-extrabold text-sm tracking-widest border border-[#92400E]"
               >
                 6 · MAXIMUM
-              </motion.div>
+              </m.div>
             </div>
           )}
 
           {flashEvent.kind === 'FOUR' && (
             <div className="relative w-full h-full flex items-end justify-center pb-2.5">
               {/* 3 flat speed lines */}
-              <motion.div
+              <m.div
                 initial={{ x: '-60%', opacity: 0 }}
                 animate={{ x: '65%', opacity: [0, 1, 1, 0] }}
                 transition={{ duration: 0.75, ease: 'easeOut' }}
@@ -84,9 +84,9 @@ export function MatchEventOverlay({ flashEvent }) {
                   <span className="block w-6 h-0.5 bg-[#1D4ED8]" />
                 </div>
                 <FlatCricketBall size={22} />
-              </motion.div>
+              </m.div>
 
-              <motion.div
+              <m.div
                 initial={{ scale: 0.85, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -94,7 +94,7 @@ export function MatchEventOverlay({ flashEvent }) {
                 className="px-4 py-1 rounded-[10px] bg-[#1D4ED8] text-white font-mono-tabular font-extrabold text-xs tracking-widest border border-[#1E40AF]"
               >
                 FOUR
-              </motion.div>
+              </m.div>
             </div>
           )}
 
@@ -107,7 +107,7 @@ export function MatchEventOverlay({ flashEvent }) {
                 {/* Right stump */}
                 <rect x="29" y="12" width="3" height="22" rx="1" fill="#0F2957" />
                 {/* Middle stump tilting/flying */}
-                <motion.rect
+                <m.rect
                   x="19.5"
                   y="12"
                   width="3"
@@ -120,7 +120,7 @@ export function MatchEventOverlay({ flashEvent }) {
                   style={{ transformOrigin: '21px 32px' }}
                 />
                 {/* Left bail */}
-                <motion.rect
+                <m.rect
                   x="11"
                   y="9"
                   width="8"
@@ -132,7 +132,7 @@ export function MatchEventOverlay({ flashEvent }) {
                   transition={{ duration: 0.45, ease: 'easeOut' }}
                 />
                 {/* Right bail */}
-                <motion.rect
+                <m.rect
                   x="23"
                   y="9"
                   width="8"
@@ -145,7 +145,7 @@ export function MatchEventOverlay({ flashEvent }) {
                 />
               </svg>
 
-              <motion.div
+              <m.div
                 initial={{ scale: 0.82, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -153,10 +153,10 @@ export function MatchEventOverlay({ flashEvent }) {
                 className="px-4 py-1.5 rounded-[12px] bg-[#B91C1C] text-white font-mono-tabular font-extrabold text-sm tracking-widest border border-[#991B1B]"
               >
                 WICKET
-              </motion.div>
+              </m.div>
             </div>
           )}
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m } from 'framer-motion';
 import { Check, Eye, EyeOff, Lock, Mail, Radio, User, X } from 'lucide-react';
 import { login, signup } from '../lib/api';
 import { ProgressSubmitButton } from './MotionPrimitives';
@@ -50,7 +50,7 @@ export function AuthModal({ isOpen, onClose, onAuthSuccess }) {
   return (
     <AnimatePresence>
       {isOpen && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -61,7 +61,7 @@ export function AuthModal({ isOpen, onClose, onAuthSuccess }) {
           aria-modal="true"
           aria-labelledby="auth-modal-title"
         >
-          <motion.div
+          <m.div
             initial={{ opacity: 0, scale: 0.94, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 12 }}
@@ -123,7 +123,7 @@ export function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                       }`}
                     >
                       {active && (
-                        <motion.span
+                        <m.span
                           layoutId="authModePill"
                           transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                           className="absolute inset-0 rounded-[10px] neu-soft bg-[#1D4ED8]"
@@ -241,8 +241,8 @@ export function AuthModal({ isOpen, onClose, onAuthSuccess }) {
                 </ProgressSubmitButton>
               </form>
             </div>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

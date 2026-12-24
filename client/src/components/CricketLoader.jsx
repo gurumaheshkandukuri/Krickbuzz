@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { m, useReducedMotion } from 'framer-motion';
 
 /**
  * Custom flat 2D SVG cricket loaders (zero generic spinning circles).
@@ -18,7 +18,7 @@ export function CricketLoader({ variant = 'bowling', label = 'Loading...' }) {
         <div className="relative w-32 h-8 flex items-center overflow-hidden">
           {/* Minimal pitch line */}
           <div className="w-full h-0.5 bg-[#CBD5E1]" />
-          <motion.svg
+          <m.svg
             width="18"
             height="18"
             viewBox="0 0 24 24"
@@ -35,12 +35,12 @@ export function CricketLoader({ variant = 'bowling', label = 'Loading...' }) {
               strokeWidth="1.5"
               strokeDasharray="2 2"
             />
-          </motion.svg>
+          </m.svg>
         </div>
       )}
 
       {variant === 'batting' && (
-        <motion.svg
+        <m.svg
           width="34"
           height="34"
           viewBox="0 0 36 36"
@@ -54,13 +54,13 @@ export function CricketLoader({ variant = 'bowling', label = 'Loading...' }) {
           <rect x="16.5" y="4" width="3" height="9" rx="1" fill="#0F2957" />
           {/* Willow blade */}
           <rect x="14.5" y="13" width="7" height="19" rx="2" fill="#D97706" stroke="#B45309" strokeWidth="1.2" />
-        </motion.svg>
+        </m.svg>
       )}
 
       {variant === 'stadium' && (
         <div className="flex items-center gap-3">
           {[0, 1].map((idx) => (
-            <motion.svg
+            <m.svg
               key={idx}
               width="24"
               height="26"
@@ -75,7 +75,7 @@ export function CricketLoader({ variant = 'bowling', label = 'Loading...' }) {
               <circle cx="9" cy="6" r="1" fill="#FFFFFF" />
               <circle cx="12" cy="6" r="1" fill="#FFFFFF" />
               <circle cx="15" cy="6" r="1" fill="#FFFFFF" />
-            </motion.svg>
+            </m.svg>
           ))}
         </div>
       )}

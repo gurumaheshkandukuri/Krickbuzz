@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m } from 'framer-motion';
 import {
   Activity,
   BarChart3,
@@ -120,12 +120,33 @@ export function Navbar({
       <header className="sticky top-0 z-40 w-full bg-[#0F2957] text-white shadow-md">
         <div className="max-w-6xl mx-auto px-3 sm:px-4">
           <div className="h-12 lg:h-14 flex items-center justify-between gap-2">
-            {/* Left: Wordmark + Live Match Pill (pill hidden on mobile) */}
-            <div className="flex items-center gap-2 min-w-0 shrink-0">
-              <span className="inline-flex items-center text-sm font-extrabold tracking-[0.08em] uppercase text-white whitespace-nowrap">
-                KRIKBUZZ
-              </span>
-              <span className="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#1B3A70] text-[10px] font-mono-tabular font-bold text-[#E2E8F0] whitespace-nowrap">
+            {/* Left: Brand Wordmark SVG + Live Match Pill (pill hidden on mobile) */}
+            <div className="flex items-center gap-2.5 min-w-0 shrink-0">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 180 36"
+                className="h-7 sm:h-8 w-auto shrink-0"
+                role="img"
+                aria-label="Krikbuzz"
+                fill="none"
+              >
+                <circle cx="16" cy="18" r="11" fill="#B0102D" />
+                <path d="M9.2 12.2C13.4 15.2 18.6 20.8 22.8 23.8" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" />
+                <path d="M29.5 11.5C32.5 15 32.5 21 29.5 24.5" stroke="#38BDF8" strokeWidth="2" strokeLinecap="round" />
+                <path d="M33.5 8.5C37.8 13.6 37.8 22.4 33.5 27.5" stroke="#38BDF8" strokeWidth="1.8" strokeLinecap="round" opacity="0.7" />
+                <text
+                  x="44"
+                  y="24.5"
+                  fill="#FFFFFF"
+                  fontFamily="'Barlow Semi Condensed', 'Arial Narrow', sans-serif"
+                  fontSize="21"
+                  fontWeight="700"
+                  letterSpacing="1.6"
+                >
+                  KRIKBUZZ
+                </text>
+              </svg>
+              <span className="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#1B3A70] text-[10px] font-score font-bold text-[#E2E8F0] whitespace-nowrap">
                 <span
                   className={`w-1.5 h-1.5 rounded-full ${
                     isSimOffline
@@ -159,7 +180,7 @@ export function Navbar({
                   >
                     <span>{item.label}</span>
                     {active && (
-                      <motion.span
+                      <m.span
                         layoutId="navUnderline"
                         transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                         className="absolute bottom-0 left-2 right-2 h-[3px] rounded-t-full bg-[#38BDF8]"
@@ -211,7 +232,7 @@ export function Navbar({
 
                 <AnimatePresence>
                   {liveMenuOpen && (
-                    <motion.div
+                    <m.div
                       role="dialog"
                       aria-label="WebSocket connection controls"
                       initial={{ opacity: 0, scale: 0.94, y: -4 }}
@@ -249,7 +270,7 @@ export function Navbar({
                         <RefreshCw className={`w-3.5 h-3.5 ${isSimOffline ? 'animate-spin' : ''}`} />
                         {isSimOffline ? 'Reconnecting in 3s…' : 'Simulate Reconnect'}
                       </button>
-                    </motion.div>
+                    </m.div>
                   )}
                 </AnimatePresence>
               </div>
@@ -320,7 +341,7 @@ export function Navbar({
 
                   <AnimatePresence>
                     {userMenuOpen && (
-                      <motion.div
+                      <m.div
                         role="menu"
                         initial={{ opacity: 0, scale: 0.92, y: -4 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -348,7 +369,7 @@ export function Navbar({
                           <LogOut className="w-3.5 h-3.5" />
                           Sign Out
                         </button>
-                      </motion.div>
+                      </m.div>
                     )}
                   </AnimatePresence>
                 </div>
@@ -369,7 +390,7 @@ export function Navbar({
         {/* Simulated Offline Banner */}
         <AnimatePresence>
           {isSimOffline && (
-            <motion.div
+            <m.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
@@ -379,7 +400,7 @@ export function Navbar({
               <span>
                 OFFLINE · Holding seq #{heldSeq ?? lastSeq} — missed balls will replay automatically
               </span>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </header>
@@ -392,7 +413,7 @@ export function Navbar({
       >
         <AnimatePresence>
           {mobileMoreOpen && (
-            <motion.div
+            <m.div
               initial={{ opacity: 0, y: 12, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 12, scale: 0.96 }}
@@ -439,7 +460,7 @@ export function Navbar({
                   <span>Simulate Reconnect</span>
                 </button>
               </div>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
 

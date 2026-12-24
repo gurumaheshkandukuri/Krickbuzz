@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   AnimatePresence,
-  motion,
+  m,
   useMotionValue,
   useReducedMotion,
   useSpring,
@@ -35,7 +35,7 @@ export function MagneticButton({ children, className = '', onClick, type = 'butt
   }
 
   return (
-    <motion.button
+    <m.button
       ref={ref}
       type={type}
       style={{ x: springX, y: springY }}
@@ -46,7 +46,7 @@ export function MagneticButton({ children, className = '', onClick, type = 'butt
       {...props}
     >
       {children}
-    </motion.button>
+    </m.button>
   );
 }
 
@@ -101,7 +101,7 @@ export function HoldToConfirmButton({
       {...props}
     >
       {holding && (
-        <motion.span
+        <m.span
           initial={{ scaleX: 0 }}
           animate={{ scaleX: 1 }}
           transition={{ duration: durationMs / 1000, ease: 'linear' }}
@@ -136,7 +136,7 @@ export function SquashToggle({ checked, onToggle, label, icon, className = '', .
           checked ? 'bg-[#059669]' : 'bg-[#0A1D40]'
         }`}
       >
-        <motion.span
+        <m.span
           layout
           animate={
             shouldReduceMotion
@@ -177,7 +177,7 @@ export function ProgressSubmitButton({
     >
       <AnimatePresence mode="wait" initial={false}>
         {loading ? (
-          <motion.span
+          <m.span
             key="loading"
             initial={{ opacity: 0, scale: 0.85 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -187,9 +187,9 @@ export function ProgressSubmitButton({
           >
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
             <span>{loadingLabel}</span>
-          </motion.span>
+          </m.span>
         ) : success ? (
-          <motion.span
+          <m.span
             key="success"
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -199,9 +199,9 @@ export function ProgressSubmitButton({
           >
             <Check className="w-3.5 h-3.5" />
             <span>Done</span>
-          </motion.span>
+          </m.span>
         ) : (
-          <motion.span
+          <m.span
             key="idle"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -210,7 +210,7 @@ export function ProgressSubmitButton({
             className="inline-flex items-center gap-1.5"
           >
             {children || idleLabel}
-          </motion.span>
+          </m.span>
         )}
       </AnimatePresence>
     </button>
@@ -245,7 +245,7 @@ export function VelocityTiltCard({ children, className = '' }) {
 
   return (
     <div style={{ perspective: 1200 }}>
-      <motion.div
+      <m.div
         ref={ref}
         style={shouldReduceMotion ? undefined : { rotateX: springX, rotateY: springY }}
         onMouseMove={handleMouseMove}
@@ -253,7 +253,7 @@ export function VelocityTiltCard({ children, className = '' }) {
         className={className}
       >
         {children}
-      </motion.div>
+      </m.div>
     </div>
   );
 }
@@ -281,7 +281,7 @@ export function LiquidHeartButton({ label = 'Cheer delivery' }) {
         liked ? 'text-[#E11D48] bg-[#E11D48]/10' : 'text-[#64748B] hover:text-[#E11D48]'
       }`}
     >
-      <motion.svg
+      <m.svg
         width="14"
         height="14"
         viewBox="0 0 24 24"
@@ -294,12 +294,12 @@ export function LiquidHeartButton({ label = 'Cheer delivery' }) {
         strokeLinejoin="round"
       >
         <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
-      </motion.svg>
+      </m.svg>
 
       <AnimatePresence>
         {liked &&
           HEART_SPARKS.map((s) => (
-            <motion.span
+            <m.span
               key={s.id}
               initial={{ opacity: 0.9, x: 0, y: 0, scale: 0.6 }}
               animate={{ opacity: 0, x: s.dx, y: s.dy, scale: 1 }}

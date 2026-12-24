@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m } from 'framer-motion';
 import { Award, Search, X } from 'lucide-react';
 import { LiquidHeartButton } from './MotionPrimitives';
 import { CricketLoader } from './CricketLoader';
@@ -169,7 +169,7 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
   return (
     <AnimatePresence mode="wait" initial={false}>
       {loading ? (
-        <motion.div
+        <m.div
           key="feed-skeleton"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -180,9 +180,9 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
           aria-label="Loading live ball feed"
         >
           <CricketLoader variant="bowling" label="Loading live commentary..." />
-        </motion.div>
+        </m.div>
       ) : error ? (
-        <motion.div
+        <m.div
           key="feed-error"
           initial={{ opacity: 0, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
@@ -197,9 +197,9 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
           >
             Retry Connection
           </button>
-        </motion.div>
+        </m.div>
       ) : ordered.length === 0 ? (
-        <motion.div
+        <m.div
           key="feed-empty"
           initial={{ opacity: 0, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
@@ -209,9 +209,9 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
           <p className="mt-1 text-xs text-[#475569]">
             Waiting for the next delivery from the live simulator...
           </p>
-        </motion.div>
+        </m.div>
       ) : (
-        <motion.div
+        <m.div
           key="feed-live"
           initial={{ opacity: 0, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
@@ -274,7 +274,7 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
                 <div className="flex items-center gap-1.5 ml-auto">
                   <AnimatePresence initial={false}>
                     {searchOpen && (
-                      <motion.input
+                      <m.input
                         key="feed-search"
                         initial={{ width: 0, opacity: 0 }}
                         animate={{ width: 170, opacity: 1 }}
@@ -396,7 +396,7 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
                         </div>
                       )}
 
-                      <motion.article
+                      <m.article
                         initial={{ opacity: 0, y: -10, backgroundColor: 'rgba(2, 132, 199, 0.12)' }}
                         animate={{ opacity: 1, y: 0, backgroundColor: 'rgba(2, 132, 199, 0)' }}
                         transition={{
@@ -404,7 +404,9 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
                           y: { duration: 0.22, ease: 'easeOut' },
                           backgroundColor: { duration: 1.2, ease: 'easeOut' },
                         }}
-                        className={`px-4 py-2.5 flex items-start gap-3 transition-colors ${style.rowCls}`}
+                        className={`px-4 py-2.5 flex items-start gap-3 transition-colors ${
+                          visibleCount === Infinity ? 'commentary-row-virtual ' : ''
+                        }${style.rowCls}`}
                       >
                         <div className="flex flex-col items-center gap-1 shrink-0 w-10 pt-0.5">
                           <span
@@ -433,20 +435,20 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
 
                           <p className="mt-0.5 text-[13.5px] leading-[1.45] text-[#1E293B]">
                             {ball.commentary ? (
-                              <motion.span
+                              <m.span
                                 key={`comm-${ball.seq}`}
                                 initial={{ opacity: 0 }}
                                 animate={{ opacity: 1 }}
                                 transition={{ duration: 0.28 }}
                               >
                                 {ball.commentary}
-                              </motion.span>
+                              </m.span>
                             ) : (
                               <span className="text-[#64748B] italic">Generating commentary...</span>
                             )}
                           </p>
                         </div>
-                      </motion.article>
+                      </m.article>
                     </React.Fragment>
                   );
                 })}
@@ -483,7 +485,7 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
               </div>
             )}
           </div>
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

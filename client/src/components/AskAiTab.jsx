@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m } from 'framer-motion';
 import { ChevronDown, MessageCircleQuestion, Mic, MicOff, Send, ShieldCheck } from 'lucide-react';
 import { askMatch } from '../lib/api';
 import { MagneticButton, ProgressSubmitButton } from './MotionPrimitives';
@@ -233,7 +233,7 @@ export function AskAiTab({ matchId, balls = [], scoreboard }) {
 
             <AnimatePresence>
               {proofOpen && (
-                <motion.div
+                <m.div
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: 'auto' }}
                   exit={{ opacity: 0, height: 0 }}
@@ -273,7 +273,7 @@ export function AskAiTab({ matchId, balls = [], scoreboard }) {
                       </div>
                     )}
                   </div>
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>
           </div>

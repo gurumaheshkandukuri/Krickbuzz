@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { AnimatePresence, LazyMotion, MotionConfig, domMax, m } from 'framer-motion';
 import {
   Activity,
   BarChart3,
@@ -469,8 +469,9 @@ export default function App() {
   };
 
   return (
+    <LazyMotion features={domMax} strict>
     <MotionConfig reducedMotion="user">
-    <div className="min-h-screen bg-[#EEF2F6] text-[#0F172A] flex flex-col">
+    <div className="min-h-screen bg-[#E8EDF4] text-[#101B2E] flex flex-col">
       <Navbar
         match={match}
         activeDesktopView={mainViewTab}
@@ -503,7 +504,7 @@ export default function App() {
       {/* Reconnect Replay Catch-Up Toast */}
       <AnimatePresence>
         {caughtUpNotice && (
-          <motion.div
+          <m.div
             role="status"
             aria-live="polite"
             initial={{ opacity: 0, y: -12 }}
@@ -533,21 +534,21 @@ export default function App() {
             >
               ×
             </button>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
 
       {/* Slim Fixtures / Series Ticker Strip */}
-      <div className="bg-[#EEF2F6] px-4 pt-2">
-        <div className="max-w-6xl mx-auto flex items-center gap-2 overflow-x-auto scrollbar-none pb-0.5 text-[11px]">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1D4ED8] text-white font-semibold shrink-0">
+      <div className="bg-[#E8EDF4] px-4 pt-2">
+        <div className="max-w-6xl mx-auto flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 text-[11px]">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1D4FC4] text-white font-semibold shrink-0">
             <span className="w-1.5 h-1.5 rounded-full bg-[#34D399] animate-live-dot" />
             LIVE · IND vs AUS (T20I)
           </span>
-          <span className="px-3 py-1 rounded-full bg-white border border-[#D8E1EC] text-[#475569] font-semibold shrink-0">
+          <span className="px-3 py-1 rounded-full bg-[#F4F7FB] border border-[#66758F]/30 text-[#45536B] font-semibold shrink-0">
             UPCOMING · ENG vs SA · 7:30 PM
           </span>
-          <span className="px-3 py-1 rounded-full bg-white border border-[#D8E1EC] text-[#475569] font-semibold shrink-0">
+          <span className="px-3 py-1 rounded-full bg-[#F4F7FB] border border-[#66758F]/30 text-[#45536B] font-semibold shrink-0">
             RESULT · NZ vs PAK · NZ won by 5 wkts
           </span>
         </div>
@@ -583,7 +584,7 @@ export default function App() {
           {/* Left Column: Active Match Centre View (controlled cleanly by Global Navbar) */}
           <section className="min-w-0 space-y-3" aria-label="Match centre views">
             <AnimatePresence mode="wait" initial={false}>
-              <motion.div
+              <m.div
                 key={mainViewTab}
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -591,7 +592,7 @@ export default function App() {
                 transition={{ duration: 0.16, ease: 'easeOut' }}
               >
                 {renderMainView(mainViewTab)}
-              </motion.div>
+              </m.div>
             </AnimatePresence>
           </section>
 
@@ -621,10 +622,10 @@ export default function App() {
                       }`}
                     >
                       {active && (
-                        <motion.span
+                        <m.span
                           layoutId="activeDockTab"
                           transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                          className="absolute inset-0 rounded-[12px] neu-soft bg-[#1D4ED8]"
+                          className="absolute inset-0 rounded-[12px] neu-soft bg-[#1D4FC4]"
                         />
                       )}
                       <Icon className="relative z-10 w-3.5 h-3.5" />
@@ -639,7 +640,7 @@ export default function App() {
             </div>
 
             <AnimatePresence mode="wait" initial={false}>
-              <motion.div
+              <m.div
                 key={desktopTab}
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -647,7 +648,7 @@ export default function App() {
                 transition={{ duration: 0.16, ease: 'easeOut' }}
               >
                 {renderInteractivePanel(desktopTab)}
-              </motion.div>
+              </m.div>
             </AnimatePresence>
           </aside>
         </div>
@@ -671,5 +672,6 @@ export default function App() {
       </Suspense>
     </div>
     </MotionConfig>
+    </LazyMotion>
   );
 }

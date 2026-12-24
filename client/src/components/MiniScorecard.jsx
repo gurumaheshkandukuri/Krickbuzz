@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m } from 'framer-motion';
 import { CricketLoader } from './CricketLoader';
+import { Tick } from './Tick';
 
 export function MiniScorecard({ balls, currentInnings, loading = false, onSelectPlayer }) {
   const { topBatters, currentBowler } = useMemo(() => {
@@ -86,7 +87,7 @@ export function MiniScorecard({ balls, currentInnings, loading = false, onSelect
     <section aria-label="Mini live scorecard" className="px-4 py-1.5">
       <AnimatePresence mode="wait" initial={false}>
         {loading && topBatters.length === 0 ? (
-          <motion.div
+          <m.div
             key="mini-skeleton"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -95,9 +96,9 @@ export function MiniScorecard({ balls, currentInnings, loading = false, onSelect
             className="max-w-6xl mx-auto bg-white border border-[#D8E1EC] rounded-2xl shadow-none"
           >
             <CricketLoader variant="stadium" label="Connecting to stadium telemetry..." />
-          </motion.div>
+          </m.div>
         ) : (
-          <motion.div
+          <m.div
             key="mini-live"
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
@@ -136,20 +137,20 @@ export function MiniScorecard({ balls, currentInnings, loading = false, onSelect
                           {b.onStrike && <span className="text-[#059669] font-bold shrink-0">*</span>}
                         </button>
                       </td>
-                      <td className="py-1.5 px-1.5 text-right font-mono-tabular font-bold text-[#0284C7]">
-                        {b.runs}
+                      <td className="py-1.5 px-1.5 text-right font-score font-bold text-[#1D4FC4]">
+                        <Tick value={b.runs}>{b.runs}</Tick>
                       </td>
-                      <td className="py-1.5 px-1.5 text-right font-mono-tabular text-[#475569]">
-                        {b.balls}
+                      <td className="py-1.5 px-1.5 text-right font-score text-[#45536B]">
+                        <Tick value={b.balls}>{b.balls}</Tick>
                       </td>
-                      <td className="py-1.5 px-1.5 text-right font-mono-tabular text-[#0F172A]">
-                        {b.fours}
+                      <td className="py-1.5 px-1.5 text-right font-score text-[#101B2E]">
+                        <Tick value={b.fours}>{b.fours}</Tick>
                       </td>
-                      <td className="py-1.5 px-1.5 text-right font-mono-tabular text-[#0F172A]">
-                        {b.sixes}
+                      <td className="py-1.5 px-1.5 text-right font-score text-[#101B2E]">
+                        <Tick value={b.sixes}>{b.sixes}</Tick>
                       </td>
-                      <td className="py-1.5 pl-1.5 text-right font-mono-tabular text-[#475569]">
-                        {b.sr}
+                      <td className="py-1.5 pl-1.5 text-right font-score text-[#45536B]">
+                        <Tick value={b.sr}>{b.sr}</Tick>
                       </td>
                     </tr>
                   ))}
@@ -181,24 +182,24 @@ export function MiniScorecard({ balls, currentInnings, loading = false, onSelect
                           {currentBowler.name}
                         </button>
                       </td>
-                      <td className="py-1.5 px-2 text-right font-mono-tabular text-[#0F172A]">
-                        {currentBowler.overs}
+                      <td className="py-1.5 px-2 text-right font-score text-[#101B2E]">
+                        <Tick value={currentBowler.overs}>{currentBowler.overs}</Tick>
                       </td>
-                      <td className="py-1.5 px-2 text-right font-mono-tabular text-[#0F172A]">
-                        {currentBowler.runsConceded}
+                      <td className="py-1.5 px-2 text-right font-score text-[#101B2E]">
+                        <Tick value={currentBowler.runsConceded}>{currentBowler.runsConceded}</Tick>
                       </td>
-                      <td className="py-1.5 px-2 text-right font-mono-tabular font-bold text-[#E11D48]">
-                        {currentBowler.wickets}
+                      <td className="py-1.5 px-2 text-right font-score font-bold text-[#B0102D]">
+                        <Tick value={currentBowler.wickets}>{currentBowler.wickets}</Tick>
                       </td>
-                      <td className="py-1.5 pl-2 text-right font-mono-tabular font-bold text-[#059669]">
-                        {currentBowler.economy}
+                      <td className="py-1.5 pl-2 text-right font-score font-bold text-[#0A6637]">
+                        <Tick value={currentBowler.economy}>{currentBowler.economy}</Tick>
                       </td>
                     </tr>
                   </tbody>
                 </table>
               </div>
             )}
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </section>
