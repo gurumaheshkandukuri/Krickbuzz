@@ -106,6 +106,21 @@ export default function App() {
   const [inningsSummary, setInningsSummary] = useState(null);
   const [simulating, setSimulating] = useState(false);
   const [wicketAlertsEnabled, setWicketAlertsEnabled] = useState(false);
+  const scoreboardRef = useRef(null);
+  const [scoreboardOutOfView, setScoreboardOutOfView] = useState(false);
+
+  useEffect(() => {
+    const el = scoreboardRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setScoreboardOutOfView(!entry.isIntersecting);
+      },
+      { threshold: 0, rootMargin: '-48px 0px 0px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const goOnline = () => setIsOffline(false);
@@ -436,6 +451,7 @@ export default function App() {
           leaderboardError={leaderboardError}
           user={auth.user}
           token={auth.token}
+          ballStatus={ballStatus}
           onOpenAuth={() => setAuthModalOpen(true)}
           onRefreshLeaderboard={refreshLeaderboard}
         />
@@ -554,14 +570,53 @@ export default function App() {
         </div>
       </div>
 
-      <BroadcastScoreboard
-        match={match}
-        scoreboard={scoreboard}
-        balls={balls}
-        currentOverBalls={currentOverBalls}
-        flashEvent={flashEvent}
-        ballStatus={ballStatus}
-      />
+      <div ref={scoreboardRef}>
+        <BroadcastScoreboard
+          match={match}
+          scoreboard={scoreboard}
+          balls={balls}
+          currentOverBalls={currentOverBalls}
+          flashEvent={flashEvent}
+          ballStatus={ballStatus}
+        />
+      </div>
+
+      {/* Mobile Sticky Mini-Score Overlay (CLS = 0, fixed below top navbar) */}
+      <AnimatePresence>
+        {scoreboardOutOfView && (
+          <m.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.16, ease: 'easeOut' }}
+            className="lg:hidden fixed top-12 inset-x-0 z-30 h-10 bg-[#0F2957]/95 backdrop-blur-sm text-white border-b border-white/10 px-4 flex items-center justify-between"
+            aria-label="Sticky mobile mini score"
+          >
+            <div className="flex items-center gap-2 font-score">
+              <span className="text-sm font-bold tracking-wide">
+                {scoreboard.currentInnings === 2
+                  ? match?.team_b_short || 'AUS'
+                  : match?.team_a_short || 'IND'}{' '}
+                {scoreboard.runs}/{scoreboard.wickets}
+              </span>
+              <span className="text-xs text-white/75 font-semibold">
+                ({scoreboard.overs} ov)
+              </span>
+            </div>
+
+            {ballStatus === 'in_air' ? (
+              <span className="px-2 py-0.5 rounded-full bg-[#FFB224] text-[#874300] text-[10px] font-score font-bold uppercase tracking-wider">
+                IN AIR
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-score font-bold uppercase tracking-wider text-[#34D399]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#34D399] animate-live-dot" />
+                LIVE
+              </span>
+            )}
+          </m.div>
+        )}
+      </AnimatePresence>
 
       <MiniScorecard
         balls={balls}

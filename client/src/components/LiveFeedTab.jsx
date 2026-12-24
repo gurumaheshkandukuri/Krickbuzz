@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, m } from 'framer-motion';
 import { Award, Search, X } from 'lucide-react';
 import { LiquidHeartButton } from './MotionPrimitives';
@@ -81,6 +81,8 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
   const [filterQuery, setFilterQuery] = useState('');
   const [quickFilter, setQuickFilter] = useState('all');
   const [visibleCount, setVisibleCount] = useState(5);
+  const [heldSeqLimit, setHeldSeqLimit] = useState(null);
+  const latestSeqRef = useRef(0);
 
   const { ordered, overTotals } = useMemo(() => {
     const sorted = [...balls].sort((a, b) => b.seq - a.seq);
@@ -96,9 +98,33 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
     return { ordered: sorted, overTotals: totals };
   }, [balls]);
 
+  latestSeqRef.current = ordered[0]?.seq ?? 0;
+
+  useEffect(() => {
+    function onScroll() {
+      if (window.scrollY > 420) {
+        setHeldSeqLimit((prev) => (prev === null ? latestSeqRef.current : prev));
+      } else if (window.scrollY <= 120) {
+        setHeldSeqLimit(null);
+      }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const pendingBalls = useMemo(() => {
+    if (heldSeqLimit === null) return 0;
+    return ordered.filter((b) => b.seq > heldSeqLimit).length;
+  }, [ordered, heldSeqLimit]);
+
+  const activeOrdered = useMemo(() => {
+    if (heldSeqLimit === null) return ordered;
+    return ordered.filter((b) => b.seq <= heldSeqLimit);
+  }, [ordered, heldSeqLimit]);
+
   const filtered = useMemo(() => {
     const q = filterQuery.trim().toLowerCase();
-    return ordered.filter((b) => {
+    return activeOrdered.filter((b) => {
       if (quickFilter === 'wickets' && !b.isWicket) return false;
       if (quickFilter === 'fours' && b.runs !== 4) return false;
       if (quickFilter === 'sixes' && b.runs !== 6) return false;
@@ -128,13 +154,13 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
         b.commentary?.toLowerCase().includes(q)
       );
     });
-  }, [ordered, filterQuery, quickFilter]);
+  }, [activeOrdered, filterQuery, quickFilter]);
 
   const overRows = useMemo(() => {
     if (quickFilter !== 'overs') return [];
     const seen = new Set();
     const list = [];
-    for (const b of ordered) {
+    for (const b of activeOrdered) {
       const key = `${b.innings}-${b.over}`;
       if (seen.has(key)) continue;
       seen.add(key);
@@ -149,7 +175,7 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
       });
     }
     return list;
-  }, [ordered, overTotals, quickFilter]);
+  }, [activeOrdered, overTotals, quickFilter]);
 
   const visibleBalls = useMemo(
     () => filtered.slice(0, visibleCount),
@@ -338,6 +364,21 @@ export function LiveFeedTab({ balls, loading, error, onRetry, inningsSummary }) 
                 )}
               </div>
             </div>
+
+            {pendingBalls > 0 && (
+              <div className="px-4 py-2 bg-[#DCE3ED] border-b border-[#66758F]/20 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setHeldSeqLimit(null);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="px-3.5 py-1 rounded-full bg-[#0F2957] text-white text-[11px] font-bold hover:bg-[#163A7A] transition-colors"
+                >
+                  {pendingBalls} new {pendingBalls === 1 ? 'ball' : 'balls'} · Tap to jump
+                </button>
+              </div>
+            )}
 
             {quickFilter === 'overs' ? (
               <div className="divide-y divide-[#0F172A]/[0.07]">

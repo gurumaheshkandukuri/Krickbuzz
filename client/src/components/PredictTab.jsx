@@ -25,6 +25,7 @@ export function PredictTab({
   leaderboardError,
   user,
   token,
+  ballStatus = 'idle',
   onOpenAuth,
   onRefreshLeaderboard,
 }) {
@@ -112,7 +113,9 @@ export function PredictTab({
         <div className="mt-3 grid grid-cols-3 gap-2.5">
           {BUCKETS.map((b) => {
             const isChosen = alreadyPredicted === b.id || selectedBucket === b.id;
-            const disabled = submitting || isTargetOverStarted || Boolean(alreadyPredicted);
+            const isInAir = ballStatus === 'in_air';
+            const disabled =
+              submitting || isTargetOverStarted || Boolean(alreadyPredicted) || isInAir;
             return (
               <button
                 key={b.id}
@@ -123,7 +126,7 @@ export function PredictTab({
                   isChosen
                     ? 'neu-soft bg-[#1D4ED8] text-white'
                     : 'neu-soft text-[#0F172A] hover:text-[#1D4ED8]'
-                } disabled:opacity-75`}
+                } disabled:opacity-60 disabled:cursor-not-allowed`}
               >
                 <div className="text-base font-bold font-mono-tabular leading-none">
                   {b.label}
@@ -133,7 +136,7 @@ export function PredictTab({
                     isChosen ? 'text-white/80' : 'text-[#64748B]'
                   }`}
                 >
-                  {b.unit}
+                  {isInAir ? 'Ball in play...' : b.unit}
                 </div>
                 <div
                   className={`text-[11px] mt-1 font-medium ${
