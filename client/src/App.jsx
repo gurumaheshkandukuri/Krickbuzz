@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import {
   Activity,
@@ -27,16 +27,34 @@ import { Navbar } from './components/Navbar';
 import { BroadcastScoreboard } from './components/BroadcastScoreboard';
 import { MiniScorecard } from './components/MiniScorecard';
 import { PitchMapCard } from './components/PitchMapCard';
-import { AuthModal } from './components/AuthModal';
 import { LiveFeedTab } from './components/LiveFeedTab';
-import { ScorecardTab } from './components/ScorecardTab';
-import { ChartsTab } from './components/ChartsTab';
-import { InfoTab } from './components/InfoTab';
-import { FixturesTab } from './components/FixturesTab';
-import { PlayerModal } from './components/PlayerModal';
+import { CricketLoader } from './components/CricketLoader';
 import { PredictTab } from './components/PredictTab';
-import { ChatTab } from './components/ChatTab';
-import { AskAiTab } from './components/AskAiTab';
+
+const ScorecardTab = lazy(() =>
+  import('./components/ScorecardTab').then((m) => ({ default: m.ScorecardTab }))
+);
+const ChartsTab = lazy(() =>
+  import('./components/ChartsTab').then((m) => ({ default: m.ChartsTab }))
+);
+const InfoTab = lazy(() =>
+  import('./components/InfoTab').then((m) => ({ default: m.InfoTab }))
+);
+const FixturesTab = lazy(() =>
+  import('./components/FixturesTab').then((m) => ({ default: m.FixturesTab }))
+);
+const ChatTab = lazy(() =>
+  import('./components/ChatTab').then((m) => ({ default: m.ChatTab }))
+);
+const AskAiTab = lazy(() =>
+  import('./components/AskAiTab').then((m) => ({ default: m.AskAiTab }))
+);
+const AuthModal = lazy(() =>
+  import('./components/AuthModal').then((m) => ({ default: m.AuthModal }))
+);
+const PlayerModal = lazy(() =>
+  import('./components/PlayerModal').then((m) => ({ default: m.PlayerModal }))
+);
 
 const MATCH_ID = 'demo';
 
@@ -292,13 +310,19 @@ export default function App() {
       return;
     }
     if (typeof Notification === 'undefined') return;
+    if (Notification.permission === 'denied') return;
     if (Notification.permission === 'granted') {
       setWicketAlertsEnabled(true);
       return;
     }
-    const permission = await Notification.requestPermission();
-    if (permission === 'granted') {
-      setWicketAlertsEnabled(true);
+    setWicketAlertsEnabled(true);
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') {
+        setWicketAlertsEnabled(false);
+      }
+    } catch {
+      setWicketAlertsEnabled(false);
     }
   }
 
@@ -342,31 +366,49 @@ export default function App() {
     },
   ];
 
+  const tabFallback = (
+    <div className="bg-white border border-[#D8E1EC] rounded-2xl p-4">
+      <CricketLoader variant="stadium" label="Loading match view..." />
+    </div>
+  );
+
   const renderMainView = (viewId) => {
     if (viewId === 'scorecard') {
       return (
-        <ScorecardTab
-          balls={balls}
-          currentInnings={scoreboard.currentInnings}
-          onSelectPlayer={setSelectedPlayer}
-        />
+        <Suspense fallback={tabFallback}>
+          <ScorecardTab
+            balls={balls}
+            currentInnings={scoreboard.currentInnings}
+            onSelectPlayer={setSelectedPlayer}
+          />
+        </Suspense>
       );
     }
     if (viewId === 'charts') {
       return (
-        <ChartsTab
-          balls={balls}
-          scoreboard={scoreboard}
-          currentInnings={scoreboard.currentInnings}
-          totalOvers={match?.total_overs || 20}
-        />
+        <Suspense fallback={tabFallback}>
+          <ChartsTab
+            balls={balls}
+            scoreboard={scoreboard}
+            currentInnings={scoreboard.currentInnings}
+            totalOvers={match?.total_overs || 20}
+          />
+        </Suspense>
       );
     }
     if (viewId === 'info') {
-      return <InfoTab match={match} onSelectPlayer={setSelectedPlayer} />;
+      return (
+        <Suspense fallback={tabFallback}>
+          <InfoTab match={match} onSelectPlayer={setSelectedPlayer} />
+        </Suspense>
+      );
     }
     if (viewId === 'fixtures') {
-      return <FixturesTab />;
+      return (
+        <Suspense fallback={tabFallback}>
+          <FixturesTab />
+        </Suspense>
+      );
     }
     return (
       <div className="space-y-3">
@@ -401,23 +443,29 @@ export default function App() {
     }
     if (tabId === 'chat') {
       return (
-        <ChatTab
-          matchId={MATCH_ID}
-          messages={chatMessages}
-          loading={chatLoading}
-          error={chatError}
-          user={auth.user}
-          token={auth.token}
-          onOpenAuth={() => setAuthModalOpen(true)}
-          onLocalMessage={(msg) =>
-            setChatMessages((prev) =>
-              prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]
-            )
-          }
-        />
+        <Suspense fallback={tabFallback}>
+          <ChatTab
+            matchId={MATCH_ID}
+            messages={chatMessages}
+            loading={chatLoading}
+            error={chatError}
+            user={auth.user}
+            token={auth.token}
+            onOpenAuth={() => setAuthModalOpen(true)}
+            onLocalMessage={(msg) =>
+              setChatMessages((prev) =>
+                prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]
+              )
+            }
+          />
+        </Suspense>
       );
     }
-    return <AskAiTab matchId={MATCH_ID} balls={balls} scoreboard={scoreboard} />;
+    return (
+      <Suspense fallback={tabFallback}>
+        <AskAiTab matchId={MATCH_ID} balls={balls} scoreboard={scoreboard} />
+      </Suspense>
+    );
   };
 
   return (
@@ -605,17 +653,22 @@ export default function App() {
         </div>
       </main>
 
-      <AuthModal
-        isOpen={authModalOpen}
-        onClose={() => setAuthModalOpen(false)}
-        onAuthSuccess={handleAuthSuccess}
-      />
-
-      <PlayerModal
-        playerName={selectedPlayer}
-        balls={balls}
-        onClose={() => setSelectedPlayer(null)}
-      />
+      <Suspense fallback={null}>
+        {authModalOpen && (
+          <AuthModal
+            isOpen={authModalOpen}
+            onClose={() => setAuthModalOpen(false)}
+            onAuthSuccess={handleAuthSuccess}
+          />
+        )}
+        {selectedPlayer && (
+          <PlayerModal
+            playerName={selectedPlayer}
+            balls={balls}
+            onClose={() => setSelectedPlayer(null)}
+          />
+        )}
+      </Suspense>
     </div>
     </MotionConfig>
   );

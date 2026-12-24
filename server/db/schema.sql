@@ -59,6 +59,7 @@ CREATE TABLE IF NOT EXISTS predictions (
 );
 
 CREATE INDEX IF NOT EXISTS idx_predictions_match_over ON predictions (match_id, innings, over_num);
+CREATE INDEX IF NOT EXISTS idx_predictions_user_match_over ON predictions (user_id, match_id, innings, over_num);
 
 CREATE TABLE IF NOT EXISTS chat_messages (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

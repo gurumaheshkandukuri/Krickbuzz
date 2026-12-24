@@ -201,23 +201,25 @@ async function scoreOverIfCompleted(matchId, latestBall) {
       }
     }
   } else {
-    const unscored = await pool.query(
-      `SELECT id, bucket
-       FROM predictions
-       WHERE match_id = $1 AND innings = $2 AND over_num = $3 AND scored = FALSE`,
-      [matchId, latestBall.innings, latestBall.over]
+    const pts0to5 = scorePrediction('0-5', overRuns);
+    const pts6to10 = scorePrediction('6-10', overRuns);
+    const pts11Plus = scorePrediction('11+', overRuns);
+
+    const updated = await pool.query(
+      `UPDATE predictions
+       SET points_awarded = CASE bucket
+           WHEN '0-5' THEN $4::int
+           WHEN '6-10' THEN $5::int
+           WHEN '11+' THEN $6::int
+           ELSE 0
+         END,
+         scored = TRUE
+       WHERE match_id = $1 AND innings = $2 AND over_num = $3 AND scored = FALSE
+       RETURNING id`,
+      [matchId, latestBall.innings, latestBall.over, pts0to5, pts6to10, pts11Plus]
     );
 
-    for (const row of unscored.rows) {
-      const pts = scorePrediction(row.bucket, overRuns);
-      await pool.query(
-        `UPDATE predictions
-         SET points_awarded = $2, scored = TRUE
-         WHERE id = $1`,
-        [row.id, pts]
-      );
-      anyScored = true;
-    }
+    anyScored = updated.rows.length > 0;
   }
 
   if (anyScored) {
