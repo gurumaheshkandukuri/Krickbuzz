@@ -1,51 +1,43 @@
 # Krikbuzz Live
 
-A real-time, mobile-first cricket match centre with WebSocket ball-by-ball streaming, reconnect replay, over predictions, moderated fan chat, non-blocking AI commentary, and grounded AI match Q&A.
+A real-time, mobile-first cricket match centre featuring WebSocket ball-by-ball streaming with zero-gap reconnect replay, live over predictions and leaderboard scoring, rate-limited & moderated fan chat, non-blocking AI commentary, grounded AI match Q&A, and offline-capable PWA packaging.
 
 ---
 
-## Architecture Overview
+## Live Deployments
 
-| Layer | Stack | Hosting (Zero-Cost) |
+- **Frontend (Vercel):** https://krikbuzz-live-ebon.vercel.app
+- **Backend HTTP API (Render):** https://krikbuzz-api-d35c.onrender.com
+- **Backend WebSocket (Render):** `wss://krikbuzz-api-d35c.onrender.com/ws`
+- **Health Check:** https://krikbuzz-api-d35c.onrender.com/api/health
+
+> Deep architectural details, sequence/replay flow diagrams, AI grounding pipeline, and the 100k-fan Redis Pub/Sub scaling plan live in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+---
+
+## Tech Stack
+
+| Layer | Technology | Hosting |
 | --- | --- | --- |
-| **Frontend** | React + Vite + Tailwind CSS + `vite-plugin-pwa` (Offline Scorecard PWA) | Vercel (Free Tier) |
-| **Backend & WS Hub** | Node.js + Express + native `ws` + always-live ball simulator | Render (Free Tier) |
-| **Database** | PostgreSQL (`pg`) with automatic in-memory fallback for local tests | Supabase PostgreSQL (Free Tier) |
-| **AI (Commentary, Moderation, Q&A, Summary)** | Groq API (`llama-3.1-8b-instant`) with deterministic fallback | Groq Free Tier |
+| **Frontend** | React 19, Vite 6, Tailwind CSS 4, Framer Motion, Radix Dialog, `d3-scale`, `lucide-react`, `vite-plugin-pwa` (Workbox SW + `public/manifest.json`) | Vercel |
+| **Backend & WS Hub** | Node.js, Express 4, native `ws` 8, `cors`, `dotenv`, `bcryptjs`, `jsonwebtoken`, built-in `demo` match simulator | Render |
+| **Database** | PostgreSQL (`pg` 8) with automatic in-memory fallback when `DATABASE_URL` is unset or unreachable | Supabase PostgreSQL |
+| **AI Layer** | Groq Chat Completions API (default model: `llama-3.1-8b-instant`) with deterministic local fallbacks for commentary, moderation, Q&A, and innings summaries | Groq |
 
 ---
 
-## Required API & WebSocket Contract
-
-| Endpoint / Channel | Auth | Behavior |
-| --- | --- | --- |
-| `GET /api/health` | Public | Returns `{ "status": "ok" }` |
-| `POST /api/auth/signup` | Public | `{ email, password, name }` → `{ token, user }` (server always forces `role: "fan"`) |
-| `POST /api/auth/login` | Public | `{ email, password }` → `{ token, user }` (Bearer JWT) |
-| `GET /api/matches` | Public | Returns matches with live computed `scoreboard` (`runs`, `wickets`, `overs`, `runRate`, `lastSeq`) |
-| `GET /api/matches/:id/balls?since=<seq>` | Public | Returns `{ "balls": [...] }` with `seq > since` ordered by `seq ASC` |
-| `WS /ws?matchId=<id>&since=<seq>` | Public | Replays missed balls (`seq > since`) in order before live stream; emits `{ type: "ball", seq, ... }`, `commentary`, `chat`, `leaderboard`, `innings_summary` |
-| `POST /api/matches/:id/predictions` | Bearer | `{ innings, over, bucket }` (`0-5`, `6-10`, `11+`); locked once over starts (`409`); max 1 per user/over (`409`); scored `10` / `3` / `0` |
-| `GET /api/matches/:id/leaderboard` | Public | Returns ranked `{ userId, name, points, correctPredictions, totalPredictions }` |
-| `GET /api/matches/:id/chat` | Public | Returns last 50 chat messages |
-| `POST /api/matches/:id/chat` | Bearer | `{ text }`; rate-limited (`5` msgs / `10s` → `429`); AI-moderated (`422` on abuse) |
-| `POST /api/matches/:id/ask` | Public | `{ question }` → `{ "answer": "..." }` strictly grounded in stored match stats |
-| `POST /api/matches/:id/simulate` | Admin | Admin-only (`403` for `fan`); triggers next delivery and broadcasts immediately |
-
----
-
-## Local Development
+## Local Setup
 
 ### 1. Backend (`server/`)
 ```bash
 cd server
 cp .env.example .env
 npm install
-# Optional if DATABASE_URL is configured in .env:
+# Optional when DATABASE_URL is configured (schema + demo match + admin seed also run on boot):
 npm run seed
 npm start
 ```
-The always-live `demo` match simulator automatically emits a delivery every 3 seconds.
+The server starts on `PORT` (default `4000`) and launches the always-live `demo` match simulator (default `SIMULATOR_INTERVAL_MS=3000`, emitting a `ball_status: "in_air"` pre-delivery event ~1s before each ball).
 
 ### 2. Frontend (`client/`)
 ```bash
@@ -56,38 +48,81 @@ npm install
 npm run dev
 ```
 
-### 3. Tests & Production Build
+### 3. Tests, Verification & Production Build
 ```bash
-# Backend contract, 50-client WS fan-out, reconnect replay, predictions, chat & AI tests
+# Backend unit/integration suite (auth, scoreboard, 50-client WS fan-out, replay, predictions, chat, AI)
 cd server
 npm test
 
-# Frontend production + PWA service worker build
+# Live deployment contract & 50-client WebSocket load verification
+node scripts/verifyAll.js
+
+# Frontend production bundle + PWA precache generation
 cd ../client
 npm run build
 ```
 
 ---
 
-## Zero-Cost Deployment (Render + Vercel + Supabase)
+## Environment Variables (Names Only)
 
-1. **Supabase:** Create a project and run [server/db/schema.sql](server/db/schema.sql) in the SQL Editor, then copy the Postgres connection string (`DATABASE_URL`).
-2. **Render (Backend):** Connect this repository using [render.yaml](render.yaml). Set `DATABASE_URL`, `GROQ_API_KEY`, `CORS_ORIGIN` (your Vercel URL), and `ADMIN_PASSWORD`. Run `npm run seed` once via Render Shell to seed `demo` and the admin account.
-3. **Keep-Alive Ping:** Add a free `cron-job.org` monitor pinging `https://<your-render-service>.onrender.com/api/health` every 10 minutes to prevent free-tier cold sleep during evaluation.
-4. **Vercel (Frontend):** Import the `client/` directory (SPA rewrites configured in [client/vercel.json](client/vercel.json)). Set `VITE_API_URL=https://<your-render-service>.onrender.com` and `VITE_WS_URL=wss://<your-render-service>.onrender.com`.
+Never commit `.env` files or secret values.
+
+### Backend (`server/`)
+| Variable | Purpose |
+| --- | --- |
+| `PORT` | HTTP and WebSocket listen port |
+| `DATABASE_URL` | PostgreSQL connection string (omitted/unreachable triggers in-memory fallback) |
+| `JWT_SECRET` | Signing key for Bearer JWT authentication tokens |
+| `GROQ_API_KEY` | API key for Groq Chat Completions (optional; deterministic fallback used if unset) |
+| `GROQ_MODEL` | Optional Groq model override |
+| `CORS_ORIGIN` | Allowed comma-separated frontend origins |
+| `ADMIN_EMAIL` | Seeded admin account email |
+| `ADMIN_PASSWORD` | Seeded admin account password |
+| `ADMIN_NAME` | Seeded admin account display name |
+| `SIMULATOR_INTERVAL_MS` | Optional interval override for the always-live `demo` simulator |
+| `VERIFY_API_URL` | Optional HTTP target override for `server/scripts/verifyAll.js` |
+| `VERIFY_WS_URL` | Optional WebSocket target override for `server/scripts/verifyAll.js` |
+
+### Frontend (`client/`)
+| Variable | Purpose |
+| --- | --- |
+| `VITE_API_URL` | Base URL for backend HTTP API calls in production builds |
+| `VITE_WS_URL` | Base URL for backend WebSocket connections in production builds |
+| `VITE_PROXY_TARGET` | Local Vite dev-server proxy target for `/api` and `/ws` |
 
 ---
 
-## Walkthrough Architecture Notes
+## API & WebSocket Contract Summary
 
-1. **How a reconnecting fan gets missed balls without gaps or duplicates:**
-   - Every delivery is persisted with a strictly increasing integer `seq`. The client tracks `lastSeq` and reconnects to `/ws?matchId=demo&since=<lastSeq>`.
-   - On connection, [server/ws/hub.js](server/ws/hub.js) sets `replaying = true` and buffers any concurrent live `broadcastBall` events while fetching `seq > since` in ascending order. Once replay finishes, it flushes the buffer and deduplicates any message with `seq <= lastSentSeq`.
+### HTTP Endpoints
+| Endpoint | Auth | Contract |
+| --- | --- | --- |
+| `GET /api/health` | Public | `200` `{ "status": "ok" }` |
+| `POST /api/auth/signup` | Public | `{ email, password, name }` → `201` `{ token, user }` (server always forces `role: "fan"`, ignoring any client-supplied role) |
+| `POST /api/auth/login` | Public | `{ email, password }` → `200` `{ token, user }` (Bearer JWT) |
+| `GET /api/matches` | Public | `200` `{ matches: [...] }` enriched with computed `scoreboard` (`runs`, `wickets`, `legalBalls`, `overs`, `runRate`, `currentInnings`, `lastSeq`) |
+| `GET /api/matches/:id/balls?since=<seq>` | Public | `200` `{ balls: [...] }` strictly ordered `seq > since` (`ASC`) |
+| `POST /api/matches/:id/simulate` | Admin | `201` `{ ball, scoreboard }`; returns `401` if unauthenticated, `403` for `fan` |
+| `POST /api/matches/:id/predictions` | Bearer | `{ innings, over, bucket }` (`0-5`, `6-10`, `11+`) → `201` `{ prediction }`; invalid input → `400`; started/locked over or duplicate user/over → `409`; auto-scored `10` (exact) / `3` (adjacent) / `0` |
+| `GET /api/matches/:id/leaderboard` | Public | `200` `{ leaderboard: [...] }` |
+| `GET /api/matches/:id/chat` | Public | `200` `{ messages: [...] }` (last 50 messages in chronological order) |
+| `POST /api/matches/:id/chat` | Bearer | `{ text }` (≤ 500 chars) → `201`; rate-limited to `5` msgs / `10s` (`429`); blocked by local blocklist + AI moderation (`422`) |
+| `POST /api/matches/:id/ask` | Public | `{ question }` (≤ 300 chars) → `200` `{ "answer": "..." }` grounded strictly in stored match stats |
 
-2. **How AI hallucination is prevented in "Ask the Match" (`M6b`):**
-   - [server/services/ai.js](server/services/ai.js) computes all match totals (`runs`, `wickets`, `overs`, `runRate`, `batsmanStats`, `bowlerStats`, `fours`, `sixes`) deterministically in Node.js from stored `balls` rows first.
-   - Only that computed JSON summary is passed to Groq with a strict instruction to never invent numbers or players and to explicitly refuse unanswerable questions (e.g., future tournaments or off-match trivia).
+### WebSocket Channel (`WS /ws?matchId=<id>&since=<seq>`)
+Replays missed `ball` events (`seq > since`) in strict ascending `seq` order while buffering concurrent live events and deduplicating before flushing, then streams live updates:
+- `type: "ball_status"` — `{ status: "in_air" }` pre-delivery telemetry event (~1s before simulated ball; does not increment `seq`).
+- `type: "ball"` — `{ type: "ball", seq, innings, over, ballInOver, runs, extras, extraType, isWicket, batsman, bowler, scoreboard, ... }` strictly increasing integer `seq`.
+- `type: "commentary"` — async 1-line commentary update attached to a `seq` after `ball` fan-out.
+- `type: "chat"` — newly persisted, moderated fan chat message.
+- `type: "leaderboard"` — updated rankings broadcast when an over completes and predictions are scored.
+- `type: "innings_summary"` — async 3-highlight grounded summary broadcast when an innings concludes.
 
-3. **What breaks first at 100,000 concurrent fans (and how to scale):**
-   - **First bottleneck:** A single Node.js WebSocket event loop broadcasting 100k frames synchronously, plus a thundering herd of `SELECT * FROM balls WHERE seq > $2` queries on PostgreSQL during a simultaneous reconnect spike.
-   - **Scale-out fix:** Horizontally shard WS connections across multiple stateless nodes behind a load balancer using **Redis Pub/Sub (`G1`)** for ball fan-out, and serve `since=<seq>` replays from an in-memory/Redis ring buffer of recent balls instead of hitting Postgres per socket.
+---
+
+## Deployment Blueprint
+
+- **PostgreSQL (Supabase):** Apply [server/db/schema.sql](server/db/schema.sql) and configure `DATABASE_URL` (schema creation, `demo` match, and admin seeding also run idempotently during server startup via `initDatabase()`).
+- **Backend (Render):** Defined in [render.yaml](render.yaml) (`rootDir: server`, `healthCheckPath: /api/health`).
+- **Frontend (Vercel):** Deployed from `client/` with SPA rewrites in [client/vercel.json](client/vercel.json) and brand assets/manifest in `client/public/`.
