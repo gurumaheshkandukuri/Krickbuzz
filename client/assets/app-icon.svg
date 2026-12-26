@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <clipPath id="kb-app-ball-clip">
+      <circle cx="256" cy="256" r="164" />
+    </clipPath>
+  </defs>
+
+  <!-- Full-bleed solid Royal Navy background -->
+  <rect width="512" height="512" fill="#0F2957" />
+
+  <!-- Centered crimson cricket ball well inside 80% maskable safe zone (r=164 <= 204.8) -->
+  <circle cx="256" cy="256" r="164" fill="#C8173A" />
+  <g clip-path="url(#kb-app-ball-clip)" fill="none" stroke="#FFFFFF" stroke-linecap="round">
+    <!-- Twin smooth center seam ridges -->
+    <path d="M98 358C178 274 282 198 418 140" stroke-width="11" />
+    <path d="M122 390C202 306 306 230 442 172" stroke-width="11" />
+    <!-- Outer double rows of stitched leather dashes -->
+    <path d="M80 334C160 250 264 174 400 116" stroke-width="13" stroke-dasharray="19 16" />
+    <path d="M140 414C220 330 324 254 460 196" stroke-width="13" stroke-dasharray="19 16" />
+  </g>
+</svg>

@@ -11,23 +11,17 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      manifest: {
-        name: 'Krikbuzz Live',
-        short_name: 'Krikbuzz',
-        description: 'Broadcast Precision Live Cricket Match Centre with AI',
-        theme_color: '#0B0D10',
-        background_color: '#0B0D10',
-        display: 'standalone',
-        start_url: '/',
-        icons: [
-          {
-            src: '/icon.svg',
-            sizes: 'any',
-            type: 'image/svg+xml',
-            purpose: 'any maskable',
-          },
-        ],
-      },
+      includeAssets: [
+        'favicon.svg',
+        'wordmark.svg',
+        'apple-touch-icon.png',
+        'icon-192.png',
+        'icon-512.png',
+        'maskable-192.png',
+        'maskable-512.png',
+        'manifest.json',
+      ],
+      manifest: false,
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         runtimeCaching: [

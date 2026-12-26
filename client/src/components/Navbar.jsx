@@ -122,30 +122,12 @@ export function Navbar({
           <div className="h-12 lg:h-14 flex items-center justify-between gap-2">
             {/* Left: Brand Wordmark SVG + Live Match Pill (pill hidden on mobile) */}
             <div className="flex items-center gap-2.5 min-w-0 shrink-0">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 180 36"
-                className="h-7 sm:h-8 w-auto shrink-0"
-                role="img"
-                aria-label="Krikbuzz"
-                fill="none"
-              >
-                <circle cx="16" cy="18" r="11" fill="#B0102D" />
-                <path d="M9.2 12.2C13.4 15.2 18.6 20.8 22.8 23.8" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" />
-                <path d="M29.5 11.5C32.5 15 32.5 21 29.5 24.5" stroke="#38BDF8" strokeWidth="2" strokeLinecap="round" />
-                <path d="M33.5 8.5C37.8 13.6 37.8 22.4 33.5 27.5" stroke="#38BDF8" strokeWidth="1.8" strokeLinecap="round" opacity="0.7" />
-                <text
-                  x="44"
-                  y="24.5"
-                  fill="#FFFFFF"
-                  fontFamily="'Barlow Semi Condensed', 'Arial Narrow', sans-serif"
-                  fontSize="21"
-                  fontWeight="700"
-                  letterSpacing="1.6"
-                >
-                  KRIKBUZZ
-                </text>
-              </svg>
+              <img
+                src="/wordmark.svg"
+                alt="Krikbuzz Live"
+                className="h-7 sm:h-8 w-auto shrink-0 select-none"
+                draggable="false"
+              />
               <span className="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#1B3A70] text-[10px] font-score font-bold text-[#E2E8F0] whitespace-nowrap">
                 <span
                   className={`w-1.5 h-1.5 rounded-full ${
